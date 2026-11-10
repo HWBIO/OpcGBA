@@ -13,6 +13,18 @@ OPCGBA 是连接大湾区相关社区的微信小程序，支持资讯、活动�
 
 `wx.login` 只用于把登录按钮走通，返回的 code 不会上传。
 
+## 浏览器预览
+
+没有安装微信开发者工具时，用 Chrome、Safari 或 Edge 打开 `preview/index.html`（双击即可）。这个文件不联网，也不需要再启动服务。
+
+页面里的资讯、活动、社区和工作来自 `models/`、`data/` 和 `locale/`，不是另写的一份数据。改过这些目录后，在仓库根目录运行：
+
+```
+npm run preview:build
+```
+
+命令会重新生成 `preview/index.html`。请把生成结果一起保存。预览的登录、资料、收藏和语言写在浏览器 localStorage，键名同样是 `opc_gba_prototype_v1`。
+
 ## 模块边界
 
 - `models/`：领域对象。资讯/政策、工作、活动、社区各自独立，包含字段、列表/详情映射、收藏键和本地读取。`models/feed-item.js` 只做首页信息流包装，指向某一个已有对象，不把字段合并成通用条目。`models/promo.js` 只放首页「其他」里的 FBTI 占位，不属于上面四类。
