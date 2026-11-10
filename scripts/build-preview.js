@@ -99,6 +99,26 @@ function assertModels() {
   }
 }
 
+function copyTree(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  fs.readdirSync(src).forEach(function (name) {
+    var from = path.join(src, name);
+    var to = path.join(dest, name);
+    if (fs.statSync(from).isDirectory()) copyTree(from, to);
+    else fs.copyFileSync(from, to);
+  });
+}
+
+function copyPreviewAssets() {
+  var dest = path.join(root, 'preview', 'assets');
+  fs.rmSync(dest, { recursive: true, force: true });
+  copyTree(path.join(root, 'assets', 'placeholders'), path.join(dest, 'placeholders'));
+  copyTree(path.join(root, 'assets', 'tab'), path.join(dest, 'tab'));
+  ['placeholders/p1.jpg', 'placeholders/join.jpg', 'tab/home.png', 'tab/home-active.png'].forEach(function (rel) {
+    if (!fs.existsSync(path.join(dest, rel))) throw new Error('Missing copied asset ' + rel);
+  });
+}
+
 function main() {
   assertModels();
   var bundled = bundle();
@@ -119,6 +139,7 @@ function main() {
       throw new Error('Bundle is missing ' + required[i]);
     }
   }
+  copyPreviewAssets();
   var css = fs.readFileSync(cssFile, 'utf8');
   var js = bundled.js.replace(/<\/script/gi, '<\\/script');
   var html = [
@@ -127,7 +148,9 @@ function main() {
     '<html lang="zh-CN">',
     '<head>',
     '<meta charset="UTF-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+    '<meta name="robots" content="noindex">',
+    '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\'%3E%3Crect width=\'16\' height=\'16\' rx=\'3\' fill=\'%23e84a5f\'/%3E%3C/svg%3E">',
     '<title>OPCGBA 原型预览</title>',
     '<style>',
     css,
@@ -143,10 +166,10 @@ function main() {
     '  </div>',
     '  <div class="content" id="content"></div>',
     '  <div class="tab-bar" id="tab-bar">',
-    '    <button type="button" class="tab-item active" data-action="tab" data-tab="home"><img alt="" data-icon="home" src="../assets/tab/home.png"><span data-label="home">首页</span></button>',
-    '    <button type="button" class="tab-item" data-action="tab" data-tab="news"><img alt="" data-icon="news" src="../assets/tab/news.png"><span data-label="news">资讯</span></button>',
-    '    <button type="button" class="tab-item" data-action="tab" data-tab="community"><img alt="" data-icon="community" src="../assets/tab/community.png"><span data-label="community">社区</span></button>',
-    '    <button type="button" class="tab-item" data-action="tab" data-tab="mine"><img alt="" data-icon="mine" src="../assets/tab/mine.png"><span data-label="mine">我的</span></button>',
+    '    <button type="button" class="tab-item active" data-action="tab" data-tab="home"><img alt="" data-icon="home" src="assets/tab/home.png"><span data-label="home">首页</span></button>',
+    '    <button type="button" class="tab-item" data-action="tab" data-tab="news"><img alt="" data-icon="news" src="assets/tab/news.png"><span data-label="news">资讯</span></button>',
+    '    <button type="button" class="tab-item" data-action="tab" data-tab="community"><img alt="" data-icon="community" src="assets/tab/community.png"><span data-label="community">社区</span></button>',
+    '    <button type="button" class="tab-item" data-action="tab" data-tab="mine"><img alt="" data-icon="mine" src="assets/tab/mine.png"><span data-label="mine">我的</span></button>',
     '  </div>',
     '  <div class="toast" id="toast"></div>',
     '  <input id="id-file" type="file" accept="image/*" aria-hidden="true">',
@@ -178,8 +201,8 @@ function main() {
     '</html>',
     ''
   ].join('\n');
-  if (/<script[^>]+src=|<link[^>]+href=|https?:\/\//i.test(html)) {
-    throw new Error('Preview HTML should not reference the network');
+  if (/src="https?:|href="https?:|\.\.\/assets\//i.test(html)) {
+    throw new Error('Preview HTML should stay inside preview/ and off the network');
   }
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, html);

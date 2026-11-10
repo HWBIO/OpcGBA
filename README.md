@@ -15,15 +15,25 @@ OPCGBA 是连接大湾区相关社区的微信小程序，支持资讯、活动�
 
 ## 浏览器预览
 
-没有安装微信开发者工具时，用 Chrome、Safari 或 Edge 打开 `preview/index.html`（双击即可）。这个文件不联网，也不需要再启动服务。
+`preview/` 是一份可以单独发布的静态页面。用 Chrome、Safari 或 Edge 打开 `preview/index.html`（双击即可），也可以把它放到网站根目录。图片在 `preview/assets/`，不依赖仓库里其他目录，也不需要联网。
 
-页面里的资讯、活动、社区和工作来自 `models/`、`data/` 和 `locale/`，不是另写的一份数据。改过这些目录后，在仓库根目录运行：
+页面里的资讯、活动、社区和工作来自 `models/`、`data/` 和 `locale/`，不是另写的一份数据。改过这些目录或 `assets/` 后，在仓库根目录运行：
 
 ```
 npm run preview:build
 ```
 
-命令会重新生成 `preview/index.html`。请把生成结果一起保存。预览的登录、资料、收藏和语言写在浏览器 localStorage，键名同样是 `opc_gba_prototype_v1`。
+命令会重新生成 `preview/index.html`，并把用到的图片复制进 `preview/assets/`。请把生成结果一起保存。预览的登录、资料、收藏和语言写在浏览器 localStorage，键名同样是 `opc_gba_prototype_v1`。
+
+### Cloudflare Pages
+
+1. 新建 Pages 项目并连接这个仓库。
+2. 构建命令留空（生成结果已经在仓库里），或填写 `npm run preview:build`。
+3. 输出目录填 `preview`。
+4. 不需要环境变量。这是纯静态文件，不要加 Workers 或 Functions。
+5. 发布后用域名打开即可。手机上会铺满屏幕；电脑上仍是居中的手机框。页面带 `noindex`，不希望被搜索引擎收录。
+
+`preview/_headers` 会由 Pages 加上基础响应头。本机也可以在仓库根目录执行 `npx wrangler pages deploy preview`（使用你自己的 Cloudflare 登录；仓库里没有账号或密钥）。
 
 ## 模块边界
 

@@ -43,7 +43,7 @@ function esc(value) {
 
 function asset(src) {
   if (!src) return '';
-  if (src.indexOf('/assets/') === 0) return '../assets/' + src.slice('/assets/'.length);
+  if (src.indexOf('/assets/') === 0) return 'assets/' + src.slice('/assets/'.length);
   return src;
 }
 
@@ -400,7 +400,7 @@ function fbtiPage(t) {
 }
 
 function joinPage(t) {
-  return '<div data-page="join" class="join"><img src="../assets/placeholders/join.jpg" alt=""><div class="join-label">' + esc(t.join_placeholder) + '</div></div>';
+  return '<div data-page="join" class="join"><img src="assets/placeholders/join.jpg" alt=""><div class="join-label">' + esc(t.join_placeholder) + '</div></div>';
 }
 
 function languagePage(t) {
@@ -467,7 +467,7 @@ function renderChrome(route, t) {
     var label = tabs[i].querySelector('[data-label]');
     if (label) label.textContent = labelsById[id];
     var icon = tabs[i].querySelector('[data-icon]');
-    if (icon) icon.src = '../assets/tab/' + id + (id === active ? '-active' : '') + '.png';
+    if (icon) icon.src = 'assets/tab/' + id + (id === active ? '-active' : '') + '.png';
   }
 }
 
