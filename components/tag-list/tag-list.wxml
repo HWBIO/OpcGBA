@@ -1,0 +1,7 @@
+<view class="tags {{variant}}" wx:if="{{tags.length}}">
+  <text
+    wx:for="{{tags}}"
+    wx:key="index"
+    class="tag {{variant === 'color' ? 'c' + (index % 5) : ''}}"
+  >{{item}}</text>
+</view>

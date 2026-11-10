@@ -1,0 +1,116 @@
+/**
+ * Activity.
+ * Fields: id, title, city, time, location, fee, summary, content.
+ * Favorite key: activity:{id}
+ * Free signup is a local confirmation. This prototype does not take payment.
+ */
+const records = require('../data/activities');
+const covers = require('../utils/covers');
+const favoriteKey = require('./favorite-key');
+const labels = require('../locale/labels');
+
+function create(raw) {
+  return {
+    id: raw.id,
+    title: raw.title,
+    city: raw.city,
+    time: raw.time || '',
+    location: raw.location || '',
+    fee: raw.fee || '',
+    summary: raw.summary || '',
+    content: raw.content || ''
+  };
+}
+
+function list() {
+  const out = [];
+  for (let i = 0; i < records.length; i++) out.push(create(records[i]));
+  return out;
+}
+
+function getById(id) {
+  const n = Number(id);
+  for (let i = 0; i < records.length; i++) {
+    if (Number(records[i].id) === n) return create(records[i]);
+  }
+  return null;
+}
+
+function listByCity(city) {
+  const all = list();
+  if (!city || city === '全部') return all;
+  const out = [];
+  for (let i = 0; i < all.length; i++) {
+    if (all[i].city === city) out.push(all[i]);
+  }
+  return out;
+}
+
+function favoriteKeyOf(id) {
+  return favoriteKey.build('activity', id);
+}
+
+function isFree(entity) {
+  return entity.fee === '免费';
+}
+
+function toListCard(entity, t, favored) {
+  return {
+    kind: 'activity',
+    id: entity.id,
+    favoriteKey: favoriteKeyOf(entity.id),
+    layout: 'horizontal',
+    title: entity.title,
+    cover: covers.forId(entity.id),
+    meta: '',
+    description: entity.summary,
+    extra: '',
+    tags: [],
+    favored: !!favored,
+    jobBadge: '',
+    jobBadgeLabel: '',
+    chips: [
+      { key: 'kind', text: t.activity },
+      { key: 'city', text: labels.cityLabel(entity.city, t) }
+    ]
+  };
+}
+
+function toDetail(entity, t, favored) {
+  const metas = [];
+  if (entity.location) metas.push({ label: t.location, value: entity.location, cert: '', jobBadge: '' });
+  if (entity.fee) metas.push({ label: t.fee, value: entity.fee, cert: '', jobBadge: '' });
+  if (entity.time) metas.push({ label: t.time, value: entity.time, cert: '', jobBadge: '' });
+  return {
+    kind: 'activity',
+    id: entity.id,
+    favoriteKey: favoriteKeyOf(entity.id),
+    title: entity.title,
+    cover: covers.forId(entity.id),
+    content: entity.content || entity.summary,
+    tags: [],
+    metas: metas,
+    showSignup: isFree(entity),
+    favored: !!favored
+  };
+}
+
+function toFavoriteRow(entity, t) {
+  return {
+    kind: 'activity',
+    id: entity.id,
+    title: entity.title,
+    subtitle: labels.cityLabel(entity.city, t)
+  };
+}
+
+module.exports = {
+  list: list,
+  getById: getById,
+  listByCity: listByCity,
+  favoriteKeyOf: favoriteKeyOf,
+  isFree: isFree,
+  toListCard: toListCard,
+  toDetail: toDetail,
+  toFavoriteRow: toFavoriteRow
+};

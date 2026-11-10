@@ -1,0 +1,11 @@
+<view class="page">
+  <city-filter value="{{city}}" bind:change="onCity" />
+  <info-card
+    wx:for="{{cards}}"
+    wx:key="favoriteKey"
+    view="{{item}}"
+    bind:open="onOpen"
+    bind:fav="onFav"
+  />
+  <view wx:if="{{cards.length === 0}}" class="empty">{{t.empty}}</view>
+</view>

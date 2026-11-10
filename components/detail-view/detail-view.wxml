@@ -1,0 +1,22 @@
+<view class="detail" wx:if="{{view}}">
+  <image class="detail-img" src="{{view.cover}}" mode="aspectFill" />
+  <view class="detail-body">
+    <view class="title-row">
+      <view class="detail-title">{{view.title}}</view>
+      <text class="fav {{view.favored ? 'on' : ''}}" catchtap="onFav">♥︎</text>
+    </view>
+    <view class="meta" wx:for="{{view.metas}}" wx:for-index="metaIndex" wx:key="metaIndex">
+      <text>{{item.label}}{{item.value}}</text>
+      <text wx:if="{{item.cert === 'verified'}}" class="cert verified">✓ {{certVerifiedText}}</text>
+      <text wx:elif="{{item.cert === 'deposit'}}" class="cert deposit">{{certDepositText}}</text>
+      <text wx:if="{{item.jobBadge === 'part'}}" class="job-type part">{{partText}}</text>
+      <text wx:elif="{{item.jobBadge === 'full'}}" class="job-type full">{{fullText}}</text>
+    </view>
+    <view wx:if="{{view.tags.length}}" class="tag-block">
+      <tag-list tags="{{view.tags}}" variant="color" />
+    </view>
+    <view class="detail-content">{{view.content}}</view>
+    <button class="share-btn" open-type="share">{{shareText}}</button>
+    <button wx:if="{{view.showSignup}}" class="signup-btn" bindtap="onSignup">{{signupText}}</button>
+  </view>
+</view>

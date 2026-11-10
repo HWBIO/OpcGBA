@@ -1,0 +1,27 @@
+<view class="page" wx:if="{{ready}}">
+  <view class="form-group">
+    <text class="form-label">{{t.nickname}}</text>
+    <input class="form-input" value="{{nickname}}" maxlength="32" bindinput="onName" />
+  </view>
+  <view class="form-group">
+    <text class="form-label">{{t.phone}}</text>
+    <input class="form-input disabled" value="{{phone}}" disabled />
+  </view>
+  <view class="form-group">
+    <text class="form-label">{{t.city}}</text>
+    <city-filter value="{{city}}" bind:change="onCity" />
+  </view>
+  <view class="form-group">
+    <text class="form-label">{{t.interests}}</text>
+    <view class="interest-tags">
+      <view
+        wx:for="{{interestItems}}"
+        wx:key="value"
+        class="interest-tag {{item.on ? 'selected' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="onInterest"
+      >{{item.value}}</view>
+    </view>
+  </view>
+  <button class="btn-primary" bindtap="onSave">{{t.save}}</button>
+</view>

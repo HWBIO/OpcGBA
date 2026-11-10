@@ -1,0 +1,43 @@
+<view wx:if="{{view && view.layout === 'horizontal'}}" class="card row" hover-class="card-hover" bindtap="onOpen">
+  <image class="row-cover" src="{{view.cover}}" mode="aspectFill" lazy-load />
+  <view class="row-body">
+    <view class="card-title sm">{{view.title}}</view>
+    <view class="card-desc sm">{{view.description}}</view>
+    <view class="mini-tags">
+      <text wx:for="{{view.chips}}" wx:key="key" class="tag">{{item.text}}</text>
+    </view>
+  </view>
+  <text class="fav {{view.favored ? 'on' : ''}}" catchtap="onFav">♥︎</text>
+</view>
+
+<view wx:elif="{{view && view.layout === 'cover'}}" class="card" hover-class="card-hover" bindtap="onOpen">
+  <image class="card-img" src="{{view.cover}}" mode="aspectFill" lazy-load />
+  <view class="card-body">
+    <view class="card-title">{{view.title}}</view>
+    <view class="card-meta">
+      <text class="meta-text">{{view.meta}}</text>
+      <text class="fav {{view.favored ? 'on' : ''}}" catchtap="onFav">♥︎</text>
+    </view>
+    <view class="card-desc">{{view.description}}</view>
+  </view>
+</view>
+
+<view wx:elif="{{view}}" class="card" hover-class="card-hover" bindtap="onOpen">
+  <view class="card-body">
+    <view class="card-title">{{view.title}}</view>
+    <view class="card-meta">
+      <view class="meta-text">
+        <text>{{view.meta}}</text>
+        <text wx:if="{{view.jobBadge}}" class="job-type {{view.jobBadge}}">{{view.jobBadgeLabel}}</text>
+      </view>
+      <text class="fav {{view.favored ? 'on' : ''}}" catchtap="onFav">♥︎</text>
+    </view>
+    <view class="card-desc">
+      <text>{{view.description}}</text>
+      <text wx:if="{{view.extra}}"> {{view.extra}}</text>
+    </view>
+    <view wx:if="{{view.tags.length}}" class="tag-line">
+      <tag-list tags="{{view.tags}}" />
+    </view>
+  </view>
+</view>

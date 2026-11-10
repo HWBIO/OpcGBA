@@ -1,1 +1,52 @@
-# OpcGBA
+# OPCGBA（原型）
+
+OPCGBA 是连接大湾区相关社区的微信小程序，支持资讯、活动、社区与工作信息浏览。
+
+这是一个**本地原型**，用微信开发者工具打开即可预览。它没有后端，不连接生产或测试环境，也不调用支付或真实的身份核验接口。登录、资料、收藏和语言都写在手机本地缓存里。
+
+## 用微信开发者工具打开
+
+1. 安装 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)。
+2. 选择「导入项目」，目录选这个仓库的根目录。
+3. `project.config.json` 里的 `appid` 是占位符 `touristappid`。请换成团队自己的小程序 AppID；没有 AppID 时可以用测试号或游客模式。不要把 AppSecret 写进仓库。
+4. 编译后即可预览。示例内容来自本地文件，不需要配置服务器域名。
+
+`wx.login` 只用于把登录按钮走通，返回的 code 不会上传。
+
+## 模块边界
+
+- `models/`：领域对象。资讯/政策、工作、活动、社区各自独立，包含字段、列表/详情映射、收藏键和本地读取。`models/feed-item.js` 只做首页信息流包装，指向某一个已有对象，不把字段合并成通用条目。`models/promo.js` 只放首页「其他」里的 FBTI 占位，不属于上面四类。
+- `data/`：各类示例数据，按领域分文件。
+- `services/`：跨页面的本地状态。`session-store` 管登录和资料，`favorite-store` 按类型保存收藏，`locale-store` 管界面语言，`feed-service` 组合首页信息流，`navigation` 负责打开对应详情页。
+- `locale/`：界面文案，支持简体中文、English、繁體中文。示例正文仍是中文。
+- `components/`：城市筛选、卡片、标签、详情骨架。组件只接收整理好的展示数据。
+- `pages/`：页面。
+- `assets/`：本地占位图和底部标签图标，不请求外网图片。
+
+新增一类内容时，增加自己的 `models` 与 `data` 文件，并在收藏、信息流和跳转里单独登记。不要往一个共用对象上补字段。
+
+## 页面
+
+| 路径 | 说明 |
+| --- | --- |
+| `pages/home/home` | 首页横幅，以及全部 / 资讯 / 活动 / 其他 |
+| `pages/news/news` | 资讯列表，可按城市筛选 |
+| `pages/news-detail/news-detail` | 资讯详情、收藏、分享 |
+| `pages/activity-detail/activity-detail` | 活动详情；免费活动可本地确认报名 |
+| `pages/community/community` | 社区 / 工作两个子页，各自按城市筛选 |
+| `pages/community-detail/community-detail` | 社区详情 |
+| `pages/job-detail/job-detail` | 工作详情 |
+| `pages/mine/mine` | 微信登录、退出、语言 |
+| `pages/profile-edit/profile-edit` | 昵称、城市、兴趣；手机号登录后只读 |
+| `pages/verify/verify` | 姓名、证件类型、证件号、证件照片。状态只保存在本地 |
+| `pages/favorites/favorites` | 收藏目录：资讯/政策、活动、社区、工作 |
+| `pages/fav-list/fav-list` | 某一类收藏 |
+| `pages/fbti/fbti` | FBTI 占位页 |
+| `pages/join/join` | 加入页长图占位 |
+| `pages/language/language` | 语言切换 |
+
+## 本地数据
+
+缓存键名是 `opc_gba_prototype_v1`，里面分开存放语言、登录态、资料和按类型分组的收藏。清除开发者工具缓存后会回到初始示例账号（登录后可见）。
+
+实名信息只留在本机，用于演示状态变化，不会提交到服务器。

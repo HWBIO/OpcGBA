@@ -1,0 +1,10 @@
+<view class="page">
+  <view class="menu-card">
+    <view class="menu-item" wx:for="{{dirs}}" wx:key="key" data-key="{{item.key}}" bindtap="onOpen">
+      <text class="menu-icon">{{item.icon}}</text>
+      <text class="menu-text">{{item.name}}</text>
+      <text class="menu-extra">{{item.count}} {{t.items}}</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,51 @@
+<view class="page" wx:if="{{ready}}">
+  <view class="status-line">
+    <text wx:if="{{status === 'verified'}}">{{t.verified}}</text>
+    <text wx:elif="{{status === 'pending'}}">{{t.pending}}</text>
+    <text wx:else>{{t.unverified}}</text>
+  </view>
+  <view class="form-group">
+    <text class="form-label">{{t.real_name}}</text>
+    <input class="form-input {{locked ? 'disabled' : ''}}" value="{{realName}}" disabled="{{locked}}" bindinput="onName" />
+  </view>
+  <view class="form-group">
+    <text class="form-label">{{t.id_type}}</text>
+    <view class="interest-tags">
+      <view
+        wx:for="{{docTypes}}"
+        wx:key="key"
+        class="interest-tag {{idType === item.key ? 'selected' : ''}} {{locked ? 'locked' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onDoc"
+      >{{item.label}}</view>
+    </view>
+  </view>
+  <view class="form-group">
+    <text class="form-label">{{t.id_number}}</text>
+    <input
+      class="form-input {{locked ? 'disabled' : ''}}"
+      value="{{idNumber}}"
+      disabled="{{locked}}"
+      placeholder="{{t.id_number}}"
+      bindinput="onNumber"
+    />
+  </view>
+  <view class="form-group">
+    <text class="form-label">{{t.phone}}</text>
+    <input class="form-input disabled" value="{{phone}}" disabled />
+  </view>
+  <view class="form-group">
+    <text class="form-label">{{t.id_photo}}</text>
+    <view class="id-upload {{idUploaded ? 'uploaded' : ''}}" bindtap="onUpload">
+      <image
+        wx:if="{{idPhoto && !photoBroken}}"
+        class="id-preview"
+        src="{{idPhoto}}"
+        mode="aspectFit"
+        binderror="onPhotoError"
+      />
+      <text wx:else>{{idUploaded ? t.uploaded_id : t.upload_id}}</text>
+    </view>
+  </view>
+  <button wx:if="{{!locked}}" class="btn-primary" bindtap="onSubmit">{{t.submit_verify}}</button>
+</view>

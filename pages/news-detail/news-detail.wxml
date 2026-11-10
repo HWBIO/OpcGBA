@@ -1,0 +1,12 @@
+<detail-view
+  wx:if="{{view}}"
+  view="{{view}}"
+  share-text="{{t.share}}"
+  signup-text="{{t.signup}}"
+  cert-verified-text="{{t.cert_verified}}"
+  cert-deposit-text="{{t.cert_deposit}}"
+  part-text="{{t.part}}"
+  full-text="{{t.full}}"
+  bind:fav="onFav"
+/>
+<view wx:if="{{missing}}" class="empty">{{t.empty}}</view>

@@ -1,0 +1,4 @@
+<view class="join">
+  <image class="join-img" src="/assets/placeholders/join.jpg" mode="widthFix" />
+  <view class="join-label">{{t.join_placeholder}}</view>
+</view>
