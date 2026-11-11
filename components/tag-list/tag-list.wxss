@@ -1,0 +1,27 @@
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.tag {
+  display: inline-block;
+  background: #f5f5f5;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  color: #666;
+}
+
+.color .tag {
+  padding: 6rpx 16rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  margin-bottom: 4rpx;
+}
+
+.c0 { background: #fff0f2; color: #e84a5f; }
+.c1 { background: #e6f4ff; color: #1890ff; }
+.c2 { background: #e8f5e9; color: #2e7d32; }
+.c3 { background: #fff3e0; color: #f57c00; }
+.c4 { background: #f3e5f5; color: #7b1fa2; }

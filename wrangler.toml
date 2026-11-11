@@ -1,0 +1,4 @@
+# Static preview only. No account id and no secrets.
+name = "opcgba-preview"
+pages_build_output_dir = "preview"
+compatibility_date = "2026-11-10"

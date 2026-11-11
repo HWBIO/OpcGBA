@@ -1,0 +1,14 @@
+<view class="page">
+  <view
+    wx:for="{{rows}}"
+    wx:key="id"
+    class="simple-card"
+    data-kind="{{item.kind}}"
+    data-id="{{item.id}}"
+    bindtap="onOpen"
+  >
+    <view class="simple-title">{{item.title}}</view>
+    <view class="simple-sub">{{item.subtitle}}</view>
+  </view>
+  <view wx:if="{{rows.length === 0}}" class="empty">{{t.empty}}</view>
+</view>

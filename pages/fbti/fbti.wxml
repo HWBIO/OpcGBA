@@ -1,0 +1,7 @@
+<view class="page">
+  <view class="simple-card">
+    <view class="simple-title">{{title}}</view>
+    <view class="simple-sub">{{summary}}</view>
+    <view class="placeholder-box">{{t.coming_soon}}</view>
+  </view>
+</view>

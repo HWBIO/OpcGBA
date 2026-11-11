@@ -1,0 +1,22 @@
+<view class="filter-wrap">
+  <view class="filter-row" wx:if="{{!expanded}}">
+    <view
+      wx:for="{{mainCities}}"
+      wx:key="key"
+      class="filter-btn {{value === item.key ? 'active' : ''}}"
+      data-city="{{item.key}}"
+      bindtap="onPick"
+    >{{item.label}}</view>
+    <view class="more-btn {{moreActive ? 'more-on' : ''}}" bindtap="onToggle">{{moreText}} ▾</view>
+  </view>
+  <view class="city-grid" wx:else>
+    <view
+      wx:for="{{allCities}}"
+      wx:key="key"
+      class="filter-btn {{value === item.key ? 'active' : ''}}"
+      data-city="{{item.key}}"
+      bindtap="onPick"
+    >{{item.label}}</view>
+    <view class="more-btn" bindtap="onToggle">{{collapseText}} ▴</view>
+  </view>
+</view>

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "首页",
+  "usingComponents": {
+    "info-card": "/components/info-card/info-card"
+  }
+}

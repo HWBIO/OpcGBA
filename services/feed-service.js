@@ -1,0 +1,66 @@
+/**
+ * Home feed composition.
+ * Each entry is a feed item wrapping one news, activity, or promo entity.
+ */
+const feedItem = require('../models/feed-item');
+const news = require('../models/news');
+const activity = require('../models/activity');
+const promo = require('../models/promo');
+const favoriteStore = require('./favorite-store');
+
+const HOME_LIMIT = 8;
+const MIX_LIMIT = 4;
+
+function take(list, count) {
+  return list.slice(0, count);
+}
+
+function homeFeed(filter) {
+  if (filter === 'news') {
+    return take(news.list(), HOME_LIMIT).map(function (entity) {
+      return feedItem.wrap('news', entity);
+    });
+  }
+  if (filter === 'activity') {
+    return take(activity.list(), HOME_LIMIT).map(function (entity) {
+      return feedItem.wrap('activity', entity);
+    });
+  }
+  if (filter === 'other') {
+    return promo.list().map(function (entity) {
+      return feedItem.wrap('promo', entity);
+    });
+  }
+  const newsItems = take(news.list(), MIX_LIMIT);
+  const activityItems = take(activity.list(), MIX_LIMIT);
+  const max = Math.max(newsItems.length, activityItems.length);
+  const out = [];
+  for (let i = 0; i < max; i++) {
+    if (newsItems[i]) out.push(feedItem.wrap('news', newsItems[i]));
+    if (activityItems[i]) out.push(feedItem.wrap('activity', activityItems[i]));
+  }
+  return out;
+}
+
+function present(item, t) {
+  const favored = favoriteStore.has(item.favoriteKey);
+  if (item.kind === 'news') return news.toFeedCard(item.entity, t, favored);
+  if (item.kind === 'activity') return activity.toListCard(item.entity, t, favored);
+  if (item.kind === 'promo') return promo.toCard(item.entity, t, favored);
+  return null;
+}
+
+function homeCards(filter, t) {
+  const items = homeFeed(filter);
+  const cards = [];
+  for (let i = 0; i < items.length; i++) {
+    const card = present(items[i], t);
+    if (card) cards.push(card);
+  }
+  return cards;
+}
+
+module.exports = {
+  homeFeed: homeFeed,
+  homeCards: homeCards
+};

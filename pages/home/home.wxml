@@ -1,0 +1,27 @@
+<view class="page">
+  <view class="banner">
+    <view class="banner-orb orb-a"></view>
+    <view class="banner-orb orb-b"></view>
+    <view class="banner-text">
+      <view class="banner-title">{{t.banner_title}}</view>
+      <view class="banner-sub">{{t.banner_sub}}</view>
+    </view>
+  </view>
+  <view class="filter-row">
+    <view
+      wx:for="{{filters}}"
+      wx:key="key"
+      class="chip {{filter === item.key ? 'active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onFilter"
+    >{{item.label}}</view>
+  </view>
+  <info-card
+    wx:for="{{cards}}"
+    wx:key="favoriteKey"
+    view="{{item}}"
+    bind:open="onOpen"
+    bind:fav="onFav"
+  />
+  <view wx:if="{{cards.length === 0}}" class="empty">{{t.empty}}</view>
+</view>

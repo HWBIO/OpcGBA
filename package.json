@@ -1,0 +1,7 @@
+{
+  "name": "opcgba-prototype",
+  "private": true,
+  "scripts": {
+    "preview:build": "node scripts/build-preview.js"
+  }
+}
