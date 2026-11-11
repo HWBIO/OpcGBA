@@ -191,27 +191,11 @@ function assertModels() {
   if (city.ALL.indexOf('北京') < 0 || city.MAIN.indexOf('北京') < 0) {
     throw new Error('北京 is missing from the city filter');
   }
-  var shanghaiNews = news.getById(9);
-  if (!shanghaiNews || news.list()[1].id !== 9 || shanghaiNews.articleType !== '新闻' || shanghaiNews.source !== 'OPC同行社' || shanghaiNews.city !== '北京') {
-    throw new Error('Beijing news record is missing or no longer second');
-  }
-  if (shanghaiNews.img !== '/assets/images/event-shanghai-community-live.jpg' || shanghaiNews.img.indexOf('http') === 0) {
-    throw new Error('Beijing news cover is not the local event banner');
-  }
-  if (shanghaiNews.title !== 'OPC同行社北京站·让社区活起来' || shanghaiNews.content.indexOf('上海') >= 0) {
-    throw new Error('Beijing news still mentions 上海');
-  }
-  if (shanghaiNews.tags && shanghaiNews.tags.length) throw new Error('articleType must not be stored as a news tag');
-  var shanghaiNewsCard = news.toListCard(shanghaiNews, zh, false);
-  if (shanghaiNewsCard.meta.indexOf('来源：OPC同行社') < 0 || shanghaiNewsCard.meta.indexOf('资讯类型：新闻') < 0 || shanghaiNewsCard.cover !== shanghaiNews.img) {
-    throw new Error('Shanghai news card must show source, 新闻, and the local banner');
-  }
-  if (shanghaiNews.content.indexOf('2026年11月20日（周五）14:00-17:00') < 0 || shanghaiNews.content.indexOf('主题：让社区活起来') < 0) {
-    throw new Error('Shanghai news body is missing the poster wording');
-  }
-  var shanghaiNewsDetail = news.toDetail(shanghaiNews, zh, false);
-  if (shanghaiNewsDetail.favoriteKey !== 'news:9' || shanghaiNewsDetail.actions[0].label !== '收藏' || shanghaiNewsDetail.actions[1].label !== '分享') {
-    throw new Error('Shanghai news detail actions or favorite key are wrong');
+  if (news.getById(9)) throw new Error('The salon must not remain as a news record');
+  for (var sn = 0; sn < news.list().length; sn++) {
+    if (news.list()[sn].title.indexOf('让社区活起来') >= 0) {
+      throw new Error('The salon is still in the news list');
+    }
   }
   var shanghaiActivity = activity.getById(109);
   if (!shanghaiActivity || activity.list()[0].id !== 109 || shanghaiActivity.city !== '北京' || shanghaiActivity.fee !== '免费') {
@@ -220,7 +204,9 @@ function assertModels() {
   if (shanghaiActivity.time !== '2026-11-20 周五 · 14:00-17:00' || shanghaiActivity.location !== '北京市朝阳区' || shanghaiActivity.title.indexOf('上海') >= 0 || shanghaiActivity.location.indexOf('上海') >= 0 || shanghaiActivity.content.indexOf('上海') >= 0) {
     throw new Error('Beijing activity time, location, or leftover 上海 text is wrong');
   }
-  if (shanghaiActivity.img !== shanghaiNews.img) throw new Error('Shanghai activity is not using the news banner');
+  if (shanghaiActivity.img !== '/assets/images/event-shanghai-community-live.jpg') {
+    throw new Error('Beijing activity is not using the local poster');
+  }
   var shanghaiActCard = activity.toListCard(shanghaiActivity, zh, false);
   var shanghaiFacts = (shanghaiActCard.facts || []).map(function (fact) { return fact.label + fact.value; }).join('\n');
   if (shanghaiActCard.layout !== 'horizontal' || shanghaiActCard.cover !== shanghaiActivity.img || shanghaiFacts.indexOf('时间：2026-11-20 周五 · 14:00-17:00') < 0 || shanghaiFacts.indexOf('地点：北京市朝阳区') < 0 || shanghaiFacts.indexOf('费用：免费') < 0) {
@@ -244,8 +230,10 @@ function assertModels() {
   if (!newsFeed[0] || newsFeed[0].kind !== 'news' || newsFeed[0].entity.id !== 10) {
     throw new Error('Home news filter does not lead with the interview');
   }
-  if (!newsFeed[1] || newsFeed[1].entity.id !== 9) {
-    throw new Error('Beijing announcement is no longer in the home news feed');
+  for (var nf = 0; nf < newsFeed.length; nf++) {
+    if (newsFeed[nf].entity.title.indexOf('让社区活起来') >= 0) {
+      throw new Error('Home 资讯 filter still includes the salon');
+    }
   }
   var interview = news.getById(10);
   if (!interview || news.list()[0].id !== 10 || interview.articleType !== '访谈' || interview.source !== '东方网' || interview.date !== '2024-03-15') {
@@ -289,11 +277,23 @@ function assertModels() {
   for (var ft = 0; ft < featureFeed.length; ft++) {
     if (featureFeed[ft].entity.articleType !== '特稿') throw new Error('特稿 filter included another article type');
   }
-  if (news.listByCity('广州').length < 2 || news.listByCity('北京')[0].id !== 9 || news.listByCity('香港')[0].id !== 10 || news.listByCity('上海').length) {
-    throw new Error('City filter broke existing news or missed 北京 / 香港');
+  if (news.listByCity('广州').length < 2 || news.listByCity('北京').length || news.listByCity('香港')[0].id !== 10 || news.listByCity('上海').length) {
+    throw new Error('City filter broke existing news');
   }
   if (!activity.listByCity('北京').length || activity.listByCity('北京')[0].id !== 109) {
     throw new Error('北京 activity filter missed the salon');
+  }
+  var mixed = feed.homeFeed('all');
+  var mixedHasSalonActivity = false;
+  var mixedHasSalonNews = false;
+  for (var mx = 0; mx < mixed.length; mx++) {
+    if (mixed[mx].entity && mixed[mx].entity.title && mixed[mx].entity.title.indexOf('让社区活起来') >= 0) {
+      if (mixed[mx].kind === 'activity') mixedHasSalonActivity = true;
+      if (mixed[mx].kind === 'news') mixedHasSalonNews = true;
+    }
+  }
+  if (!mixedHasSalonActivity || mixedHasSalonNews) {
+    throw new Error('Home 全部 must keep the salon as an activity only');
   }
 }
 
