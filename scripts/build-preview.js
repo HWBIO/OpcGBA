@@ -188,15 +188,18 @@ function assertModels() {
     throw new Error('Activity detail must keep activity favorite keys and a signup action');
   }
   var city = require('../models/city');
-  if (city.ALL.indexOf('上海') < 0 || city.MAIN.indexOf('上海') < 0) {
-    throw new Error('上海 is missing from the city filter');
+  if (city.ALL.indexOf('北京') < 0 || city.MAIN.indexOf('北京') < 0) {
+    throw new Error('北京 is missing from the city filter');
   }
   var shanghaiNews = news.getById(9);
-  if (!shanghaiNews || news.list()[1].id !== 9 || shanghaiNews.articleType !== '新闻' || shanghaiNews.source !== 'OPC同行社') {
-    throw new Error('Shanghai news record is missing or no longer second');
+  if (!shanghaiNews || news.list()[1].id !== 9 || shanghaiNews.articleType !== '新闻' || shanghaiNews.source !== 'OPC同行社' || shanghaiNews.city !== '北京') {
+    throw new Error('Beijing news record is missing or no longer second');
   }
   if (shanghaiNews.img !== '/assets/images/event-shanghai-community-live.jpg' || shanghaiNews.img.indexOf('http') === 0) {
-    throw new Error('Shanghai news cover is not the local event banner');
+    throw new Error('Beijing news cover is not the local event banner');
+  }
+  if (shanghaiNews.title !== 'OPC同行社北京站·让社区活起来' || shanghaiNews.content.indexOf('上海') >= 0) {
+    throw new Error('Beijing news still mentions 上海');
   }
   if (shanghaiNews.tags && shanghaiNews.tags.length) throw new Error('articleType must not be stored as a news tag');
   var shanghaiNewsCard = news.toListCard(shanghaiNews, zh, false);
@@ -211,17 +214,17 @@ function assertModels() {
     throw new Error('Shanghai news detail actions or favorite key are wrong');
   }
   var shanghaiActivity = activity.getById(109);
-  if (!shanghaiActivity || activity.list()[0].id !== 109 || shanghaiActivity.city !== '上海' || shanghaiActivity.fee !== '免费') {
-    throw new Error('Shanghai activity record is missing or not first');
+  if (!shanghaiActivity || activity.list()[0].id !== 109 || shanghaiActivity.city !== '北京' || shanghaiActivity.fee !== '免费') {
+    throw new Error('Beijing activity record is missing or not first');
   }
-  if (shanghaiActivity.time !== '2026-11-20 周五 · 14:00-17:00' || shanghaiActivity.location !== '上海市松江区沈砖公路5808号B幢542室') {
-    throw new Error('Shanghai activity time or location does not match the poster');
+  if (shanghaiActivity.time !== '2026-11-20 周五 · 14:00-17:00' || shanghaiActivity.location !== '北京市朝阳区' || shanghaiActivity.title.indexOf('上海') >= 0 || shanghaiActivity.location.indexOf('上海') >= 0 || shanghaiActivity.content.indexOf('上海') >= 0) {
+    throw new Error('Beijing activity time, location, or leftover 上海 text is wrong');
   }
   if (shanghaiActivity.img !== shanghaiNews.img) throw new Error('Shanghai activity is not using the news banner');
   var shanghaiActCard = activity.toListCard(shanghaiActivity, zh, false);
   var shanghaiFacts = (shanghaiActCard.facts || []).map(function (fact) { return fact.label + fact.value; }).join('\n');
-  if (shanghaiActCard.layout !== 'horizontal' || shanghaiActCard.cover !== shanghaiActivity.img || shanghaiFacts.indexOf('时间：2026-11-20 周五 · 14:00-17:00') < 0 || shanghaiFacts.indexOf('地点：上海市松江区沈砖公路5808号B幢542室') < 0 || shanghaiFacts.indexOf('费用：免费') < 0) {
-    throw new Error('Shanghai activity card is missing time, location, fee, or banner');
+  if (shanghaiActCard.layout !== 'horizontal' || shanghaiActCard.cover !== shanghaiActivity.img || shanghaiFacts.indexOf('时间：2026-11-20 周五 · 14:00-17:00') < 0 || shanghaiFacts.indexOf('地点：北京市朝阳区') < 0 || shanghaiFacts.indexOf('费用：免费') < 0) {
+    throw new Error('Beijing activity card is missing time, location, fee, or banner');
   }
   var shanghaiDetail = activity.toDetail(shanghaiActivity, zh, false);
   if (shanghaiDetail.template !== 'activity' || shanghaiDetail.favoriteKey !== 'activity:109' || shanghaiDetail.actions[0].label !== '收藏' || shanghaiDetail.actions[1].label !== '报名' || shanghaiDetail.cover !== shanghaiActivity.img) {
@@ -230,8 +233,8 @@ function assertModels() {
   if (shanghaiDetail.content.indexOf('主题：让社区活起来') < 0 || shanghaiDetail.content.indexOf('· 如何让项目、资源与需求在社区中流动？') < 0) {
     throw new Error('Shanghai activity intro is missing');
   }
-  if (shanghaiDetail.tags.join(' · ') !== '即将开始 · 上海 · 沙龙') {
-    throw new Error('Shanghai activity status tags are wrong');
+  if (shanghaiDetail.tags.join(' · ') !== '即将开始 · 北京 · 沙龙') {
+    throw new Error('Beijing activity status tags are wrong');
   }
   var activityFeed = feed.homeFeed('activity');
   var newsFeed = feed.homeFeed('news');
@@ -242,7 +245,7 @@ function assertModels() {
     throw new Error('Home news filter does not lead with the interview');
   }
   if (!newsFeed[1] || newsFeed[1].entity.id !== 9) {
-    throw new Error('Shanghai announcement is no longer in the home news feed');
+    throw new Error('Beijing announcement is no longer in the home news feed');
   }
   var interview = news.getById(10);
   if (!interview || news.list()[0].id !== 10 || interview.articleType !== '访谈' || interview.source !== '东方网' || interview.date !== '2024-03-15') {
@@ -286,8 +289,11 @@ function assertModels() {
   for (var ft = 0; ft < featureFeed.length; ft++) {
     if (featureFeed[ft].entity.articleType !== '特稿') throw new Error('特稿 filter included another article type');
   }
-  if (news.listByCity('广州').length < 2 || news.listByCity('上海')[0].id !== 9 || news.listByCity('香港')[0].id !== 10) {
-    throw new Error('City filter broke existing news or missed 上海 / 香港');
+  if (news.listByCity('广州').length < 2 || news.listByCity('北京')[0].id !== 9 || news.listByCity('香港')[0].id !== 10 || news.listByCity('上海').length) {
+    throw new Error('City filter broke existing news or missed 北京 / 香港');
+  }
+  if (!activity.listByCity('北京').length || activity.listByCity('北京')[0].id !== 109) {
+    throw new Error('北京 activity filter missed the salon');
   }
 }
 
