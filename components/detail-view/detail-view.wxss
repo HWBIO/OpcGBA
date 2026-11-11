@@ -75,10 +75,12 @@
 }
 
 .detail-content {
+  display: block;
   margin-top: 12rpx;
   font-size: 28rpx;
   line-height: 1.8;
   color: #444;
+  white-space: pre-wrap;
 }
 
 .share-btn {

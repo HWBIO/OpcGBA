@@ -1,6 +1,7 @@
 /**
  * Activity.
  * Fields: id, title, city, time, location, fee, summary, content.
+ * Optional img replaces the shared photo. Optional tags are status labels.
  * Favorite key: activity:{id}
  * Free signup is a local confirmation. This prototype does not take payment.
  */
@@ -10,6 +11,9 @@ const favoriteKey = require('./favorite-key');
 const labels = require('../locale/labels');
 
 function create(raw) {
+  const tags = [];
+  const sourceTags = raw.tags || [];
+  for (let i = 0; i < sourceTags.length; i++) tags.push(sourceTags[i]);
   return {
     id: raw.id,
     title: raw.title,
@@ -18,8 +22,28 @@ function create(raw) {
     location: raw.location || '',
     fee: raw.fee || '',
     summary: raw.summary || '',
-    content: raw.content || ''
+    content: raw.content || '',
+    img: raw.img || '',
+    tags: tags
   };
+}
+
+function coverOf(entity) {
+  if (entity.img) return entity.img;
+  return covers.forId(entity.id);
+}
+
+function chipsOf(entity, t) {
+  const chips = [
+    { key: 'kind', text: t.activity },
+    { key: 'city', text: labels.cityLabel(entity.city, t) }
+  ];
+  const tags = entity.tags || [];
+  for (let i = 0; i < tags.length; i++) {
+    if (!tags[i] || tags[i] === entity.city) continue;
+    chips.push({ key: 'tag' + i, text: tags[i] });
+  }
+  return chips;
 }
 
 function list() {
@@ -69,18 +93,15 @@ function toListCard(entity, t, favored) {
     favoriteKey: favoriteKeyOf(entity.id),
     layout: 'horizontal',
     title: entity.title,
-    cover: covers.forId(entity.id),
+    cover: coverOf(entity),
     meta: '',
     description: entity.summary,
     extra: '',
-    tags: [],
+    tags: entity.tags || [],
     favored: !!favored,
     jobBadge: '',
     jobBadgeLabel: '',
-    chips: [
-      { key: 'kind', text: t.activity },
-      { key: 'city', text: labels.cityLabel(entity.city, t) }
-    ],
+    chips: chipsOf(entity, t),
     facts: factsOf(entity, t)
   };
 }
@@ -96,9 +117,9 @@ function toDetail(entity, t, favored) {
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
     title: entity.title,
-    cover: covers.forId(entity.id),
+    cover: coverOf(entity),
     content: entity.content || entity.summary,
-    tags: [],
+    tags: entity.tags || [],
     metas: metas,
     facts: factsOf(entity, t),
     showSignup: isFree(entity),

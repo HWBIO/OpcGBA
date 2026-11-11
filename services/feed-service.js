@@ -9,7 +9,7 @@ const job = require('../models/job');
 const promo = require('../models/promo');
 const favoriteStore = require('./favorite-store');
 
-const HOME_LIMIT = 8;
+const HOME_LIMIT = 9;
 const MIX_LIMIT = 4;
 
 function take(list, count) {

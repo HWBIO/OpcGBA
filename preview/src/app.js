@@ -224,7 +224,7 @@ function newsDetailHtml(view) {
 }
 
 function activityDetailHtml(view) {
-  return detailShell(view, metaHtml(view) + '<div class="detail-content">' + richText(view.content) + '</div>');
+  return detailShell(view, metaHtml(view) + tagsHtml(view.tags, true) + '<div class="detail-content">' + richText(view.content) + '</div>');
 }
 
 function communityDetailHtml(view, t) {
@@ -301,7 +301,7 @@ function homePage(t) {
 }
 
 function newsPage(t) {
-  var records = news.listByCity(state.newsCity).slice(0, 8);
+  var records = news.listByCity(state.newsCity).slice(0, 9);
   var html = '<div class="page" data-page="news">' + cityFilter('news', state.newsCity, t);
   if (!records.length) html += emptyHtml(t);
   for (var i = 0; i < records.length; i++) {

@@ -17,7 +17,7 @@ Page({
     this.paint(t);
   },
   paint(t) {
-    const records = news.listByCity(this.data.city).slice(0, 8);
+    const records = news.listByCity(this.data.city).slice(0, 9);
     const cards = [];
     for (let i = 0; i < records.length; i++) {
       const entity = records[i];

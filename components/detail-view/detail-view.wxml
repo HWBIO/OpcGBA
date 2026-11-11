@@ -47,7 +47,7 @@
       <view wx:if="{{view.tags.length}}" class="tag-block">
         <tag-list tags="{{view.tags}}" variant="color" />
       </view>
-      <view class="detail-content">{{view.content}}</view>
+      <text class="detail-content">{{view.content}}</text>
     </block>
   </view>
   <view class="action-bar" wx:if="{{view.actions && view.actions.length}}">

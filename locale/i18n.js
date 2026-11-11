@@ -151,6 +151,7 @@ const DICT = {
     city_江门: '江门',
     city_肇庆: '肇庆',
     city_北京: '北京',
+    city_上海: '上海',
     city_香港: '香港',
     city_澳门: '澳门'
   },
@@ -304,6 +305,7 @@ const DICT = {
     city_江门: 'Jiangmen',
     city_肇庆: 'Zhaoqing',
     city_北京: 'Beijing',
+    city_上海: 'Shanghai',
     city_香港: 'Hong Kong',
     city_澳门: 'Macao'
   },
@@ -457,6 +459,7 @@ const DICT = {
     city_江门: '江門',
     city_肇庆: '肇慶',
     city_北京: '北京',
+    city_上海: '上海',
     city_香港: '香港',
     city_澳门: '澳門'
   }

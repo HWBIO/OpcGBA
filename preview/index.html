@@ -237,7 +237,7 @@ button { border: none; background: none; cursor: pointer; }
 .title-wrap { position: relative; }
 .title-wrap .fav-btn { position: absolute; right: 0; top: 0; font-size: 20px; }
 .detail-meta { font-size: 13px; color: var(--text-light); margin-bottom: 8px; line-height: 1.6; }
-.detail-content { font-size: 14px; line-height: 1.8; color: #444; margin-top: 8px; }
+.detail-content { display: block; font-size: 14px; line-height: 1.8; color: #444; margin-top: 8px; white-space: pre-wrap; }
 .share-btn {
   background: #f5f5f5;
   border: none;
@@ -572,6 +572,31 @@ function __requireFrom(fromFile) {
 __modules["data/news.js"] = function (module, exports, require) {
 /** Local news records for the prototype. articleType is 访谈 | 新闻 | 特稿. */
 module.exports = [
+  {
+    id: 9,
+    title: 'OPC同行社上海站·让社区活起来',
+    city: '上海',
+    articleType: '新闻',
+    source: 'OPC同行社',
+    summary: '围绕“垂直场景 + AI杠杆 + 协作网络”展开交流，讨论个人、项目与社区之间如何形成更有效的连接。',
+    img: '/assets/images/event-shanghai-community-live.jpg',
+    content: [
+      '即将开始 · 上海 · 沙龙',
+      '时间：2026年11月20日（周五）14:00-17:00',
+      '地点：上海市松江区沈砖公路5808号B幢542室',
+      '主办：OPC同行社',
+      '费用：免费',
+      '',
+      '主题：让社区活起来',
+      '内容：围绕“垂直场景 + AI杠杆 + 协作网络”展开交流，讨论个人、项目与社区之间如何形成更有效的连接。',
+      '现场讨论：',
+      '· 如何从垂直场景中发现真实需求？',
+      '· 如何用AI放大个人与小团队的能力？',
+      '· 如何让项目、资源与需求在社区中流动？',
+      '· OPC社区如何从“认识彼此”走向“共同做事”？',
+      '欢迎带上项目、资源、需求或正在探索的方向，来到现场认识更多可以一起行动的人。'
+    ].join('\n')
+  },
   {
     id: 1,
     title: '广东省出台全国首个省级AI OPC专项政策',
@@ -913,6 +938,27 @@ __modules["data/activities.js"] = function (module, exports, require) {
 /** Local activity records for the prototype. */
 module.exports = [
   {
+    id: 109,
+    title: 'OPC同行社上海站·让社区活起来',
+    city: '上海',
+    time: '2026-11-20 周五 · 14:00-17:00',
+    location: '上海市松江区沈砖公路5808号B幢542室',
+    fee: '免费',
+    summary: '围绕“垂直场景 + AI杠杆 + 协作网络”展开交流，讨论个人、项目与社区之间如何形成更有效的连接。',
+    tags: ['即将开始', '上海', '沙龙'],
+    img: '/assets/images/event-shanghai-community-live.jpg',
+    content: [
+      '主题：让社区活起来',
+      '内容：围绕“垂直场景 + AI杠杆 + 协作网络”展开交流，讨论个人、项目与社区之间如何形成更有效的连接。',
+      '现场讨论：',
+      '· 如何从垂直场景中发现真实需求？',
+      '· 如何用AI放大个人与小团队的能力？',
+      '· 如何让项目、资源与需求在社区中流动？',
+      '· OPC社区如何从“认识彼此”走向“共同做事”？',
+      '欢迎带上项目、资源、需求或正在探索的方向，来到现场认识更多可以一起行动的人。'
+    ].join('\n')
+  },
+  {
     id: 101,
     title: '东莞站·AI时代，教培如何找到新增量？',
     city: '东莞',
@@ -999,6 +1045,7 @@ __modules["models/activity.js"] = function (module, exports, require) {
 /**
  * Activity.
  * Fields: id, title, city, time, location, fee, summary, content.
+ * Optional img replaces the shared photo. Optional tags are status labels.
  * Favorite key: activity:{id}
  * Free signup is a local confirmation. This prototype does not take payment.
  */
@@ -1008,6 +1055,9 @@ const favoriteKey = require('./favorite-key');
 const labels = require('../locale/labels');
 
 function create(raw) {
+  const tags = [];
+  const sourceTags = raw.tags || [];
+  for (let i = 0; i < sourceTags.length; i++) tags.push(sourceTags[i]);
   return {
     id: raw.id,
     title: raw.title,
@@ -1016,8 +1066,28 @@ function create(raw) {
     location: raw.location || '',
     fee: raw.fee || '',
     summary: raw.summary || '',
-    content: raw.content || ''
+    content: raw.content || '',
+    img: raw.img || '',
+    tags: tags
   };
+}
+
+function coverOf(entity) {
+  if (entity.img) return entity.img;
+  return covers.forId(entity.id);
+}
+
+function chipsOf(entity, t) {
+  const chips = [
+    { key: 'kind', text: t.activity },
+    { key: 'city', text: labels.cityLabel(entity.city, t) }
+  ];
+  const tags = entity.tags || [];
+  for (let i = 0; i < tags.length; i++) {
+    if (!tags[i] || tags[i] === entity.city) continue;
+    chips.push({ key: 'tag' + i, text: tags[i] });
+  }
+  return chips;
 }
 
 function list() {
@@ -1067,18 +1137,15 @@ function toListCard(entity, t, favored) {
     favoriteKey: favoriteKeyOf(entity.id),
     layout: 'horizontal',
     title: entity.title,
-    cover: covers.forId(entity.id),
+    cover: coverOf(entity),
     meta: '',
     description: entity.summary,
     extra: '',
-    tags: [],
+    tags: entity.tags || [],
     favored: !!favored,
     jobBadge: '',
     jobBadgeLabel: '',
-    chips: [
-      { key: 'kind', text: t.activity },
-      { key: 'city', text: labels.cityLabel(entity.city, t) }
-    ],
+    chips: chipsOf(entity, t),
     facts: factsOf(entity, t)
   };
 }
@@ -1094,9 +1161,9 @@ function toDetail(entity, t, favored) {
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
     title: entity.title,
-    cover: covers.forId(entity.id),
+    cover: coverOf(entity),
     content: entity.content || entity.summary,
-    tags: [],
+    tags: entity.tags || [],
     metas: metas,
     facts: factsOf(entity, t),
     showSignup: isFree(entity),
@@ -1984,8 +2051,8 @@ module.exports = {
 };
 __modules["models/city.js"] = function (module, exports, require) {
 /** Canonical city keys. Labels live in locale packs; records store these keys. */
-const ALL = ['全部', '北京', '广州', '深圳', '珠海', '佛山', '惠州', '东莞', '中山', '江门', '肇庆', '香港', '澳门'];
-const MAIN = ['全部', '北京', '广州', '深圳', '东莞', '珠海'];
+const ALL = ['全部', '北京', '上海', '广州', '深圳', '珠海', '佛山', '惠州', '东莞', '中山', '江门', '肇庆', '香港', '澳门'];
+const MAIN = ['全部', '北京', '广州', '深圳', '上海', '东莞', '珠海'];
 
 function isKnown(city) {
   return ALL.indexOf(city) >= 0;
@@ -2328,7 +2395,7 @@ const job = require('../models/job');
 const promo = require('../models/promo');
 const favoriteStore = require('./favorite-store');
 
-const HOME_LIMIT = 8;
+const HOME_LIMIT = 9;
 const MIX_LIMIT = 4;
 
 function take(list, count) {
@@ -2647,6 +2714,7 @@ const DICT = {
     city_江门: '江门',
     city_肇庆: '肇庆',
     city_北京: '北京',
+    city_上海: '上海',
     city_香港: '香港',
     city_澳门: '澳门'
   },
@@ -2800,6 +2868,7 @@ const DICT = {
     city_江门: 'Jiangmen',
     city_肇庆: 'Zhaoqing',
     city_北京: 'Beijing',
+    city_上海: 'Shanghai',
     city_香港: 'Hong Kong',
     city_澳门: 'Macao'
   },
@@ -2953,6 +3022,7 @@ const DICT = {
     city_江门: '江門',
     city_肇庆: '肇慶',
     city_北京: '北京',
+    city_上海: '上海',
     city_香港: '香港',
     city_澳门: '澳門'
   }
@@ -3248,7 +3318,7 @@ function newsDetailHtml(view) {
 }
 
 function activityDetailHtml(view) {
-  return detailShell(view, metaHtml(view) + '<div class="detail-content">' + richText(view.content) + '</div>');
+  return detailShell(view, metaHtml(view) + tagsHtml(view.tags, true) + '<div class="detail-content">' + richText(view.content) + '</div>');
 }
 
 function communityDetailHtml(view, t) {
@@ -3325,7 +3395,7 @@ function homePage(t) {
 }
 
 function newsPage(t) {
-  var records = news.listByCity(state.newsCity).slice(0, 8);
+  var records = news.listByCity(state.newsCity).slice(0, 9);
   var html = '<div class="page" data-page="news">' + cityFilter('news', state.newsCity, t);
   if (!records.length) html += emptyHtml(t);
   for (var i = 0; i < records.length; i++) {
