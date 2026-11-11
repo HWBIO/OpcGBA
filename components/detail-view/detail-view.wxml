@@ -1,5 +1,6 @@
 <view class="detail" wx:if="{{view}}">
-  <image wx:if="{{!view.hideCover}}" class="detail-img" src="{{view.cover}}" mode="aspectFill" />
+  <image wx:if="{{!view.hideCover && view.coverFit === 'contain'}}" class="detail-img contain" src="{{view.cover}}" mode="widthFix" />
+  <image wx:elif="{{!view.hideCover}}" class="detail-img" src="{{view.cover}}" mode="aspectFill" />
   <view class="detail-body">
     <view class="title-row">
       <view class="detail-title">{{view.title}}</view>
@@ -57,8 +58,19 @@
         object-fit="contain"
         enable-play-gesture
       />
-      <text class="detail-content">{{view.content}}</text>
-      <view wx:if="{{view.figures && view.figures.length}}" class="figures">
+      <block wx:if="{{view.blocks && view.blocks.length}}">
+        <block wx:for="{{view.blocks}}" wx:for-item="block" wx:key="key">
+          <text wx:if="{{block.type === 'text'}}" class="detail-content">{{block.body}}</text>
+          <view wx:else class="figure">
+            <image class="figure-img" src="{{block.src}}" mode="widthFix" />
+            <text wx:if="{{block.caption}}" class="caption">{{block.caption}}</text>
+          </view>
+        </block>
+      </block>
+      <block wx:else>
+        <text class="detail-content">{{view.content}}</text>
+      </block>
+      <view wx:if="{{!(view.blocks && view.blocks.length) && view.figures && view.figures.length}}" class="figures">
         <view wx:for="{{view.figures}}" wx:key="src" class="figure">
           <image class="figure-img" src="{{item.src}}" mode="widthFix" />
           <text class="caption">{{item.caption}}</text>

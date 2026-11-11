@@ -16,6 +16,16 @@
   display: block;
 }
 
+.card-img-frame {
+  width: 100%;
+  height: 240rpx;
+  overflow: hidden;
+}
+
+.card-img-frame .card-img {
+  height: auto;
+}
+
 .row {
   display: flex;
   align-items: stretch;

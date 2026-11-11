@@ -4,6 +4,10 @@
   display: block;
 }
 
+.detail-img.contain {
+  height: auto;
+}
+
 .detail-body {
   padding: 32rpx 32rpx 160rpx;
 }

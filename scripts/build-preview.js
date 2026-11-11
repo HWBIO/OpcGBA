@@ -273,10 +273,40 @@ function assertModels() {
     if (interviewFeed[iv].entity.articleType !== '访谈') throw new Error('访谈 filter included a non-interview');
   }
   var featureFeed = feed.homeFeed('feature');
-  if (!featureFeed.length) throw new Error('特稿 filter is empty');
+  if (!featureFeed.length || featureFeed[0].entity.id !== 11) throw new Error('特稿 filter does not lead with the Xinhua feature');
   for (var ft = 0; ft < featureFeed.length; ft++) {
     if (featureFeed[ft].entity.articleType !== '特稿') throw new Error('特稿 filter included another article type');
   }
+  var xinhua = news.getById(11);
+  if (!xinhua || news.list()[1].id !== 11 || xinhua.articleType !== '特稿' || xinhua.source !== '新华社' || xinhua.date !== '2026-11-09' || xinhua.city) {
+    throw new Error('Xinhua feature record is missing, mistyped, or assigned a city');
+  }
+  if (xinhua.img !== '/assets/images/xinhua-opc-cover.jpg' || xinhua.coverFit !== 'contain') {
+    throw new Error('Xinhua feature cover must be the full local poster');
+  }
+  if (xinhua.title !== '“一人公司”火了，暂时风口还是未来趋势？') throw new Error('Xinhua feature title changed');
+  if (xinhua.content.indexOf('来源：新华社微信公众号综合新华每日电讯') < 0 || xinhua.content.indexOf('点赞') >= 0 || xinhua.content.indexOf('mmbiz') >= 0 || xinhua.content.indexOf('qpic') >= 0) {
+    throw new Error('Xinhua body is missing the source credit or still has WeChat chrome');
+  }
+  var figureSrcs = [];
+  for (var xb = 0; xb < xinhua.blocks.length; xb++) {
+    if (xinhua.blocks[xb].type === 'figure') figureSrcs.push(xinhua.blocks[xb].src);
+  }
+  if (figureSrcs.join(',') !== '/assets/images/xinhua-opc-section-1.jpg,/assets/images/xinhua-opc-section-2.jpg,/assets/images/xinhua-opc-section-3.jpg,/assets/images/xinhua-opc-section-4.jpg') {
+    throw new Error('Xinhua section figures are missing or out of order');
+  }
+  if (xinhua.blocks[0].body.indexOf('以AI为底座的超级个体大量涌现') < 0 || xinhua.blocks[1].type !== 'figure') {
+    throw new Error('First section figure is not in flow after its heading');
+  }
+  var xinhuaCard = news.toListCard(xinhua, zh, false);
+  if (xinhuaCard.meta.indexOf('全国') >= 0 || xinhuaCard.meta.indexOf('来源：新华社') < 0 || xinhuaCard.meta.indexOf('资讯类型：特稿') < 0 || xinhuaCard.coverPosition !== 'top' || xinhuaCard.tags.length) {
+    throw new Error('Xinhua card should hide the empty city and show source plus 特稿');
+  }
+  var xinhuaDetail = news.toDetail(xinhua, zh, false);
+  if (xinhuaDetail.coverFit !== 'contain' || xinhuaDetail.hideCover || xinhuaDetail.favoriteKey !== 'news:11' || xinhuaDetail.actions[1].label !== '分享') {
+    throw new Error('Xinhua detail cover or actions are wrong');
+  }
+  if (!newsFeed[1] || newsFeed[1].entity.id !== 11) throw new Error('Home 资讯 filter does not show the Xinhua feature near the top');
   if (news.listByCity('广州').length < 2 || news.listByCity('北京').length || news.listByCity('香港')[0].id !== 10 || news.listByCity('上海').length) {
     throw new Error('City filter broke existing news');
   }
@@ -332,6 +362,11 @@ function copyPreviewAssets() {
     'images/article-img-2.jpg',
     'images/article-img-3.jpg',
     'images/interview-poster.jpg',
+    'images/xinhua-opc-cover.jpg',
+    'images/xinhua-opc-section-1.jpg',
+    'images/xinhua-opc-section-2.jpg',
+    'images/xinhua-opc-section-3.jpg',
+    'images/xinhua-opc-section-4.jpg',
     'video/interview-liang-wenjie-web.mp4',
     'tab/home.png',
     'tab/home-active.png'
@@ -428,7 +463,7 @@ function main() {
     '</html>',
     ''
   ].join('\n');
-  if (/src="https?:|href="https?:|\.\.\/assets\/|picsum\.photos|meetup\.com|placeholders\/|join\.jpg|\/p[1-8]\.jpg|chinadaily|facebook\.com|fbcdn/i.test(html)) {
+  if (/src="https?:|href="https?:|\.\.\/assets\/|picsum\.photos|meetup\.com|placeholders\/|join\.jpg|\/p[1-8]\.jpg|chinadaily|facebook\.com|fbcdn|mmbiz|qpic/i.test(html)) {
     throw new Error('Preview HTML should stay inside preview/ and off the network');
   }
   fs.mkdirSync(path.dirname(outFile), { recursive: true });

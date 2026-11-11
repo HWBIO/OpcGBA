@@ -161,8 +161,11 @@ function cardHtml(view) {
       + '<div class="card-desc">' + esc(view.meta) + '</div></div></div>';
   }
   if (view.layout === 'cover') {
+    var coverImg = view.coverPosition === 'top'
+      ? '<div class="card-img-frame"><img class="card-img" src="' + esc(asset(view.cover)) + '" alt=""></div>'
+      : '<img class="card-img" src="' + esc(asset(view.cover)) + '" alt="">';
     return '<div class="card" data-action="open" data-kind="' + esc(view.kind) + '" data-id="' + esc(view.id) + '">'
-      + '<img class="card-img" src="' + esc(asset(view.cover)) + '" alt="">'
+      + coverImg
       + '<div class="card-body"><div class="card-title">' + esc(view.title) + '</div>'
       + '<div class="card-meta"><span class="meta-text">' + esc(view.meta) + '</span>' + heart + '</div>'
       + '<div class="card-desc">' + esc(view.description) + '</div></div></div>';
@@ -203,7 +206,11 @@ function richText(value) {
 }
 
 function detailShell(view, body) {
-  var cover = view.hideCover ? '' : '<img class="detail-img" src="' + esc(asset(view.cover)) + '" alt="">';
+  var cover = '';
+  if (!view.hideCover) {
+    var fit = view.coverFit === 'contain' ? ' detail-img contain' : ' detail-img';
+    cover = '<img class="' + fit.trim() + '" src="' + esc(asset(view.cover)) + '" alt="">';
+  }
   return '<div class="detail-page" data-template="' + esc(view.template || view.kind) + '">' + cover
     + '<div class="detail-body"><div class="title-wrap"><span class="fav-btn' + (view.favored ? ' active' : '') + '" data-action="fav" data-key="' + esc(view.favoriteKey) + '">♥</span>'
     + '<div class="detail-title">' + esc(view.title) + '</div></div>'
@@ -236,8 +243,26 @@ function figuresHtml(view) {
   return html + '</div>';
 }
 
+function blocksHtml(view) {
+  var blocks = view.blocks || [];
+  if (!blocks.length) {
+    return '<div class="detail-content">' + richText(view.content) + '</div>' + figuresHtml(view);
+  }
+  var html = '';
+  for (var i = 0; i < blocks.length; i++) {
+    var block = blocks[i];
+    if (block.type === 'figure') {
+      var caption = block.caption ? '<figcaption>' + esc(block.caption) + '</figcaption>' : '';
+      html += '<figure class="detail-figure" data-figure="' + esc(block.src) + '"><img src="' + esc(asset(block.src)) + '" alt="">' + caption + '</figure>';
+    } else {
+      html += '<div class="detail-content">' + richText(block.body) + '</div>';
+    }
+  }
+  return html;
+}
+
 function newsDetailHtml(view) {
-  return detailShell(view, metaHtml(view) + videoHtml(view) + '<div class="detail-content">' + richText(view.content) + '</div>' + figuresHtml(view));
+  return detailShell(view, metaHtml(view) + videoHtml(view) + blocksHtml(view));
 }
 
 function activityDetailHtml(view) {

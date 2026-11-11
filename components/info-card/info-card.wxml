@@ -14,7 +14,10 @@
 </view>
 
 <view wx:elif="{{view && view.layout === 'cover'}}" class="card" hover-class="card-hover" bindtap="onOpen">
-  <image class="card-img" src="{{view.cover}}" mode="aspectFill" lazy-load />
+  <view wx:if="{{view.coverPosition === 'top'}}" class="card-img-frame">
+    <image class="card-img" src="{{view.cover}}" mode="widthFix" lazy-load />
+  </view>
+  <image wx:else class="card-img" src="{{view.cover}}" mode="aspectFill" lazy-load />
   <view class="card-body">
     <view class="card-title">{{view.title}}</view>
     <view class="card-meta">
