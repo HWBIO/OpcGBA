@@ -4,13 +4,14 @@ function cityLabel(city, t) {
   return label || city;
 }
 
-function newsCategoryLabel(category, t) {
-  if (category === '政策') return t.policy;
-  if (category === '资讯') return t.news_type;
-  return category || '';
+function articleTypeLabel(articleType, t) {
+  if (articleType === '访谈') return t.article_interview;
+  if (articleType === '新闻') return t.article_news;
+  if (articleType === '特稿') return t.article_feature;
+  return articleType || '';
 }
 
 module.exports = {
   cityLabel: cityLabel,
-  newsCategoryLabel: newsCategoryLabel
+  articleTypeLabel: articleTypeLabel
 };

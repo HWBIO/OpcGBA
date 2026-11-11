@@ -97,7 +97,12 @@ function assertModels() {
   if (!wrapped[1] || wrapped[1].kind !== 'activity' || !wrapped[1].entity || !wrapped[1].entity.location) {
     throw new Error('Home feed is not wrapping activity entities');
   }
+  if (!wrapped[2] || wrapped[2].kind !== 'job' || !wrapped[2].entity || !wrapped[2].entity.employer) {
+    throw new Error('Home feed is not wrapping job entities');
+  }
   var covers = require('../utils/covers');
+  var i18n = require('../locale/i18n');
+  var zh = i18n.pack('zh-CN');
   var listedNews = news.list();
   if (listedNews.length !== covers.pool.length) {
     throw new Error('News count should match the demo photo pool');
@@ -118,6 +123,64 @@ function assertModels() {
   var jobDetail = job.toDetail(job.getById(8), { employer: 'x', deadline: 'x' }, false);
   if (activityDetail.cover !== covers.forId(101) || communityDetail.cover !== covers.forId(1) || jobDetail.cover !== covers.forId(8)) {
     throw new Error('Activity, community, or job detail left the demo photo pool');
+  }
+  var typeCount = { '访谈': 0, '新闻': 0, '特稿': 0 };
+  for (var a = 0; a < listedNews.length; a++) {
+    if (listedNews[a].category) throw new Error('News still uses a category field');
+    if (!Object.prototype.hasOwnProperty.call(typeCount, listedNews[a].articleType)) {
+      throw new Error('News articleType must be 访谈, 新闻, or 特稿');
+    }
+    typeCount[listedNews[a].articleType] += 1;
+  }
+  if (!typeCount['访谈'] || !typeCount['新闻'] || !typeCount['特稿']) {
+    throw new Error('Each news article type must appear in the demo');
+  }
+  var feedCard = news.toFeedCard(listedNews[0], zh, false);
+  if (feedCard.layout !== 'cover' || feedCard.meta.indexOf('来源：') < 0 || feedCard.meta.indexOf('特稿') < 0 || feedCard.tags.length) {
+    throw new Error('Home news card must show source and article type as text');
+  }
+  var actCard = activity.toListCard(activity.getById(101), zh, false);
+  var factText = (actCard.facts || []).map(function (fact) { return fact.label + fact.value; }).join(' ');
+  if (actCard.layout !== 'horizontal' || factText.indexOf('时间：') < 0 || factText.indexOf('地点：') < 0 || factText.indexOf('费用：') < 0) {
+    throw new Error('Activity card is missing time, location, or fee');
+  }
+  var homeJob = job.toFeedCard(job.getById(1), zh, false);
+  if (homeJob.layout !== 'job' || !homeJob.description || !homeJob.jobBadge) {
+    throw new Error('Home job card is not a distinct job layout');
+  }
+  if (community.list().length < 19) throw new Error('Community records 9-19 are missing');
+  var lastCommunity = community.getById(19);
+  if (!lastCommunity || !lastCommunity.address || !lastCommunity.policy || !lastCommunity.contact) {
+    throw new Error('Community 19 is missing address, policy, or contact');
+  }
+  var fallback = community.toDetail(community.getById(1), zh, false);
+  var policySection = null;
+  for (var s = 0; s < fallback.sections.length; s++) {
+    if (fallback.sections[s].key === 'policy') policySection = fallback.sections[s];
+  }
+  if (!policySection || policySection.body.indexOf('提供工位') < 0) {
+    throw new Error('Community policy fallback is missing');
+  }
+  if (fallback.actions[0].label !== '入驻指南' || fallback.actions[1].label !== '委托申请') {
+    throw new Error('Community action bar labels are wrong');
+  }
+  if (job.list().length < 12) throw new Error('Jobs 9-12 are missing');
+  var sales = job.toDetail(job.getById(9), zh, false);
+  var jdKeys = sales.jd.map(function (section) { return section.key; });
+  if (jdKeys.join(',') !== 'duty,qual,pay,apply') throw new Error('Job detail did not split 职责 / 资历 / 待遇 / 申请');
+  if (!sales.company || sales.company.initial !== '哈' || sales.company.depositLabel !== '已交保证金' || sales.email !== 'hr@haame.com') {
+    throw new Error('Job company card or contact fields are incomplete');
+  }
+  if (job.getById(11).phone !== '36934802' || job.getById(12).employmentType !== 'full') {
+    throw new Error('Job 11-12 contact or employment type is wrong');
+  }
+  var savedNews = news.toDetail(listedNews[2], zh, true);
+  if (savedNews.actions[0].label !== '已收藏' || savedNews.actions[1].label !== '分享' || savedNews.favoriteKey !== 'news:3') {
+    throw new Error('News detail actions or favorite key are wrong');
+  }
+  var eventDetail = activity.toDetail(activity.getById(101), zh, false);
+  if (eventDetail.favoriteKey !== 'activity:101' || eventDetail.actions[1].label !== '报名') {
+    throw new Error('Activity detail must keep activity favorite keys and a signup action');
   }
 }
 
@@ -197,9 +260,8 @@ function main() {
     '</style>',
     '</head>',
     '<body>',
-    '<p class="caption">OPCGBA 原型预览。双击此文件用浏览器打开，无需安装或联网。</p>',
     '<div class="phone" id="phone">',
-    '  <div class="status-bar"><span>9:41</span><span>OPCGBA</span><span>100%</span></div>',
+    '  <div class="status-bar"><span>9:41</span><span>OPCGBA</span><span>●●● 100%</span></div>',
     '  <div class="nav-bar">',
     '    <button type="button" class="back" id="nav-back" data-action="back" hidden>‹</button>',
     '    <span id="nav-title">首页</span>',
@@ -210,6 +272,10 @@ function main() {
     '    <button type="button" class="tab-item" data-action="tab" data-tab="news"><img alt="" data-icon="news" src="assets/tab/news.png"><span data-label="news">资讯</span></button>',
     '    <button type="button" class="tab-item" data-action="tab" data-tab="community"><img alt="" data-icon="community" src="assets/tab/community.png"><span data-label="community">社区</span></button>',
     '    <button type="button" class="tab-item" data-action="tab" data-tab="mine"><img alt="" data-icon="mine" src="assets/tab/mine.png"><span data-label="mine">我的</span></button>',
+    '  </div>',
+    '  <div class="action-bar" id="action-bar" hidden>',
+    '    <button type="button" class="btn btn-primary" id="action-btn-1"></button>',
+    '    <button type="button" class="btn btn-primary" id="action-btn-2"></button>',
     '  </div>',
     '  <div class="toast" id="toast"></div>',
     '  <input id="id-file" type="file" accept="image/*" aria-hidden="true">',

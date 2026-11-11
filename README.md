@@ -31,13 +31,13 @@ npm run preview:build
 2. 构建命令留空（生成结果已经在仓库里），或填写 `npm run preview:build`。
 3. 输出目录填 `preview`。
 4. 不需要环境变量。这是纯静态文件，不要加 Workers 或 Functions。
-5. 发布后用域名打开即可。手机上会铺满屏幕；电脑上仍是居中的手机框。页面带 `noindex`，不希望被搜索引擎收录。
+5. 发布后用域名打开即可。手机和电脑都把页面放在居中的手机框里，不会铺满屏幕。页面带 `noindex`，不希望被搜索引擎收录。
 
 `preview/_headers` 会由 Pages 加上基础响应头。本机也可以在仓库根目录执行 `npx wrangler pages deploy preview`（使用你自己的 Cloudflare 登录；仓库里没有账号或密钥）。
 
 ## 模块边界
 
-- `models/`：领域对象。资讯/政策、工作、活动、社区各自独立，包含字段、列表/详情映射、收藏键和本地读取。`models/feed-item.js` 只做首页信息流包装，指向某一个已有对象，不把字段合并成通用条目。`models/promo.js` 只放首页「其他」里的 FBTI 占位，不属于上面四类。
+- `models/`：领域对象。资讯、工作、活动、社区各自独立，包含字段、列表/详情映射、收藏键和本地读取。资讯的「资讯类型」是 News 模型上的枚举字段 `articleType`（`访谈` | `新闻` | `特稿`），不是标签，也没有子分类树。`models/feed-item.js` 只做首页信息流包装，指向某一个已有对象，不把字段合并成通用条目。`models/promo.js` 只放首页「其他」里的 FBTI 占位，不属于上面四类。
 - `data/`：各类示例数据，按领域分文件。
 - `services/`：跨页面的本地状态。`session-store` 管登录和资料，`favorite-store` 按类型保存收藏，`locale-store` 管界面语言，`feed-service` 组合首页信息流，`navigation` 负责打开对应详情页。
 - `locale/`：界面文案，支持简体中文、English、繁體中文。示例正文仍是中文。
@@ -51,13 +51,13 @@ npm run preview:build
 
 | 路径 | 说明 |
 | --- | --- |
-| `pages/home/home` | 首页横幅，以及全部 / 资讯 / 活动 / 其他 |
-| `pages/news/news` | 资讯列表，可按城市筛选 |
-| `pages/news-detail/news-detail` | 资讯详情、收藏、分享 |
-| `pages/activity-detail/activity-detail` | 活动详情；免费活动可本地确认报名 |
+| `pages/home/home` | 首页横幅，以及全部 / 资讯 / 活动 / 工作 / 其他 |
+| `pages/news/news` | 资讯列表，可按城市筛选；卡片显示来源和资讯类型 |
+| `pages/news-detail/news-detail` | 资讯详情；来源、资讯类型；底栏为收藏、分享 |
+| `pages/activity-detail/activity-detail` | 活动详情，显示时间、地点、费用；底栏为收藏、报名 |
 | `pages/community/community` | 社区 / 工作两个子页，各自按城市筛选 |
-| `pages/community-detail/community-detail` | 社区详情 |
-| `pages/job-detail/job-detail` | 工作详情 |
+| `pages/community-detail/community-detail` | 社区详情：亮点、详情、位置、入驻政策；底栏为入驻指南、委托申请 |
+| `pages/job-detail/job-detail` | 工作详情：分段职责说明和雇主卡片；底栏为收藏、申请 |
 | `pages/mine/mine` | 微信登录、退出、语言 |
 | `pages/profile-edit/profile-edit` | 昵称、城市、兴趣；手机号登录后只读 |
 | `pages/verify/verify` | 姓名、证件类型、证件号、证件照片。状态只保存在本地 |

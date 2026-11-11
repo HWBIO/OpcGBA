@@ -79,6 +79,20 @@
   font-size: 24rpx;
 }
 
+.fact {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #888;
+  line-height: 1.4;
+}
+
+.job-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
 .mini-tags {
   margin-top: 12rpx;
   display: flex;

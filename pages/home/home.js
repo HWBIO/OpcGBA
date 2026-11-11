@@ -27,6 +27,7 @@ Page({
         { key: 'all', label: t.filter_all },
         { key: 'news', label: t.filter_news },
         { key: 'activity', label: t.filter_activity },
+        { key: 'job', label: t.filter_job },
         { key: 'other', label: t.filter_other }
       ],
       cards: feedService.homeCards(filter, t)

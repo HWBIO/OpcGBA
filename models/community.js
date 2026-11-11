@@ -1,6 +1,7 @@
 /**
  * Community.
- * Fields: id, name, city, operator, tags, summary, highlights, detail.
+ * Fields: id, name, city, operator, tags, summary, highlights, detail,
+ * address, policy, contact.
  * Favorite key: community:{id}
  */
 const records = require('../data/communities');
@@ -18,7 +19,10 @@ function create(raw) {
     tags: raw.tags ? raw.tags.slice() : [],
     summary: raw.summary || '',
     highlights: raw.highlights || '',
-    detail: raw.detail || ''
+    detail: raw.detail || '',
+    address: raw.address || '',
+    policy: raw.policy || '',
+    contact: raw.contact || ''
   };
 }
 
@@ -70,10 +74,21 @@ function toListCard(entity, t, favored) {
 }
 
 function toDetail(entity, t, favored) {
-  const metas = [];
-  if (entity.operator) metas.push({ label: t.operator, value: entity.operator, cert: '', jobBadge: '' });
-  if (entity.highlights) metas.push({ label: t.highlights, value: entity.highlights, cert: '', jobBadge: '' });
+  const address = entity.address || t.address_pending;
+  const policy = entity.policy || t.policy_fallback;
+  const sections = [
+    { key: 'highlights', title: t.section_highlights, body: entity.highlights || '', map: false },
+    { key: 'detail', title: t.section_detail, body: entity.detail || entity.summary || '', map: false },
+    {
+      key: 'location',
+      title: t.section_location,
+      body: joinMeta([labels.cityLabel(entity.city, t), address]),
+      map: true
+    },
+    { key: 'policy', title: t.section_policy, body: policy, map: false }
+  ];
   return {
+    template: 'community',
     kind: 'community',
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
@@ -81,9 +96,15 @@ function toDetail(entity, t, favored) {
     cover: covers.forId(entity.id),
     content: entity.detail || entity.summary,
     tags: entity.tags.slice(),
-    metas: metas,
+    metas: [],
+    sections: sections,
+    contact: entity.contact || '',
     showSignup: false,
-    favored: !!favored
+    favored: !!favored,
+    actions: [
+      { id: 'guide', label: t.guide },
+      { id: 'delegate', label: t.delegate }
+    ]
   };
 }
 
