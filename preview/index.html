@@ -115,17 +115,34 @@ button { border: none; background: none; cursor: pointer; }
 .tab-item.active { color: var(--primary); }
 .page { padding: 12px 12px 20px; }
 .banner {
-  min-height: 160px;
+  height: 160px;
   border-radius: 12px;
   margin-bottom: 16px;
   position: relative;
   overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  padding: 16px;
-  background: linear-gradient(135deg, #9f2438 0%, #e84a5f 48%, #ff9a62 100%);
 }
-.banner-text { color: white; position: relative; z-index: 1; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.banner-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.banner-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 60%);
+}
+.banner-text {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  color: white;
+  z-index: 1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
 .banner-title { font-size: 18px; font-weight: 700; line-height: 1.4; }
 .banner-sub { font-size: 13px; font-weight: 400; margin-top: 4px; }
 .filter-wrap { margin-bottom: 12px; }
@@ -338,14 +355,13 @@ button { border: none; background: none; cursor: pointer; }
   background: #f7f8fa;
   border-radius: 8px;
 }
-.join { position: relative; min-height: 100%; }
-.join img { width: 100%; display: block; }
-.join-label {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  top: 36%;
-  text-align: center;
+.join { min-height: 100%; }
+.join-canvas {
+  height: 1200px;
+  background: #d0d0d0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #888;
   font-size: 16px;
 }
@@ -462,7 +478,8 @@ module.exports = [
     category: '政策',
     source: '广东省发改委',
     summary: '到2028年建成百个OPC生态社区，培育千家标杆企业。',
-    content: '广东省发展改革委发布《广东省支持人工智能OPC创新发展行动方案（2026-2028年）》，明确到2026年先行培育10个具有引领效应的人工智能OPC生态社区。政策涵盖算力补贴、空间支持、场景开放等多方面。'
+    content: '广东省发展改革委发布《广东省支持人工智能OPC创新发展行动方案（2026-2028年）》，明确到2026年先行培育10个具有引领效应的人工智能OPC生态社区。政策涵盖算力补贴、空间支持、场景开放等多方面。',
+    img: '/assets/images/picsum-1015.jpg'
   },
   {
     id: 2,
@@ -471,7 +488,8 @@ module.exports = [
     category: '政策',
     source: '前海管理局',
     summary: '零负担入驻、零成本智算、零距离场景等八项举措。',
-    content: '前海管理局推出OPC国际社区，提供“八个零”服务：零负担入驻、零操心安居、零成本智算、零距离场景、零抵押信贷、零顾虑基金、零等待激励、零跑腿服务。'
+    content: '前海管理局推出OPC国际社区，提供“八个零”服务：零负担入驻、零操心安居、零成本智算、零距离场景、零抵押信贷、零顾虑基金、零等待激励、零跑腿服务。',
+    img: '/assets/images/picsum-1016.jpg'
   },
   {
     id: 3,
@@ -480,7 +498,8 @@ module.exports = [
     category: '资讯',
     source: '珠海日报',
     summary: '1元租金起，近2000套人才公寓免费住。',
-    content: '珠海香洲创港OPC社区正式启航，定位为“拎包开干”型创新空间。提供1元租金、精装修交付、人才公寓免费住等支持，政务一体机可办理近200项业务。'
+    content: '珠海香洲创港OPC社区正式启航，定位为“拎包开干”型创新空间。提供1元租金、精装修交付、人才公寓免费住等支持，政务一体机可办理近200项业务。',
+    img: '/assets/images/picsum-1018.jpg'
   },
   {
     id: 4,
@@ -489,7 +508,8 @@ module.exports = [
     category: '资讯',
     source: '东莞发布',
     summary: '一主两副布局，联动深圳与香港资源。',
-    content: '东莞松山湖模立方OPC生态社区正式开营，采用“一主两副”布局，主基地松山湖，副基地深圳和香港，聚焦AI应用与智能硬件。'
+    content: '东莞松山湖模立方OPC生态社区正式开营，采用“一主两副”布局，主基地松山湖，副基地深圳和香港，聚焦AI应用与智能硬件。',
+    img: '/assets/images/picsum-1019.jpg'
   },
   {
     id: 5,
@@ -498,7 +518,8 @@ module.exports = [
     category: '政策',
     source: '海珠发布',
     summary: '联合中科科创设立1000万元专项基金。',
-    content: '琶洲元创·OPC社区开门迎新，联合中科科创设立首笔1000万元专项OPC创业孵化基金，采用投孵联动模式，支持早期硬科技项目。'
+    content: '琶洲元创·OPC社区开门迎新，联合中科科创设立首笔1000万元专项OPC创业孵化基金，采用投孵联动模式，支持早期硬科技项目。',
+    img: '/assets/images/picsum-1020.jpg'
   },
   {
     id: 6,
@@ -507,7 +528,8 @@ module.exports = [
     category: '资讯',
     source: '天河发布',
     summary: '为港澳青年提供七免两低支持。',
-    content: '粤港澳大湾区首个OPC港澳服务社区在天河区双创基地揭牌，推出免租金、免水电、免费政策辅导等“七免两低”配套。'
+    content: '粤港澳大湾区首个OPC港澳服务社区在天河区双创基地揭牌，推出免租金、免水电、免费政策辅导等“七免两低”配套。',
+    img: '/assets/images/picsum-1021.jpg'
   },
   {
     id: 7,
@@ -516,7 +538,8 @@ module.exports = [
     category: '资讯',
     source: '佛山日报',
     summary: '聚焦泛家居+AI+OPC出海新路径。',
-    content: '佛山依托产业优势，打造泛家居出海OPC国际生态社区，帮助中小微企业通过AI与OPC模式实现出海。'
+    content: '佛山依托产业优势，打造泛家居出海OPC国际生态社区，帮助中小微企业通过AI与OPC模式实现出海。',
+    img: '/assets/images/picsum-1022.jpg'
   },
   {
     id: 8,
@@ -525,30 +548,40 @@ module.exports = [
     category: '政策',
     source: '惠州发布',
     summary: '工商、银行、社保“一件事”一日办结。',
-    content: '惠州仲恺高新区设立OPC专属服务窗口，整合工商登记、银行开户、社保开户，力争一日办结，降低创业行政成本。'
+    content: '惠州仲恺高新区设立OPC专属服务窗口，整合工商登记、银行开户、社保开户，力争一日办结，降低创业行政成本。',
+    img: '/assets/images/picsum-1023.jpg'
   }
 ];
 
 };
 __modules["utils/covers.js"] = function (module, exports, require) {
-const COVERS = [
-  '/assets/placeholders/p1.jpg',
-  '/assets/placeholders/p2.jpg',
-  '/assets/placeholders/p3.jpg',
-  '/assets/placeholders/p4.jpg',
-  '/assets/placeholders/p5.jpg',
-  '/assets/placeholders/p6.jpg',
-  '/assets/placeholders/p7.jpg',
-  '/assets/placeholders/p8.jpg'
+/**
+ * Local copies of the original demo photos.
+ * Items without their own img use pool[id % pool.length], same as the demo.
+ * News records carry an explicit img, in pool order, and do not use that index.
+ */
+const POOL = [
+  '/assets/images/picsum-1015.jpg',
+  '/assets/images/picsum-1016.jpg',
+  '/assets/images/picsum-1018.jpg',
+  '/assets/images/picsum-1019.jpg',
+  '/assets/images/picsum-1020.jpg',
+  '/assets/images/picsum-1021.jpg',
+  '/assets/images/picsum-1022.jpg',
+  '/assets/images/picsum-1023.jpg'
 ];
+
+const BANNER = '/assets/images/banner-home.jpg';
 
 function forId(id) {
   const n = Math.abs(parseInt(id, 10) || 0);
-  return COVERS[n % COVERS.length];
+  return POOL[n % POOL.length];
 }
 
 module.exports = {
-  forId: forId
+  forId: forId,
+  banner: BANNER,
+  pool: POOL
 };
 
 };
@@ -644,7 +677,8 @@ function create(raw) {
     category: raw.category,
     source: raw.source || '',
     summary: raw.summary || '',
-    content: raw.content || ''
+    content: raw.content || '',
+    img: raw.img || covers.forId(raw.id)
   };
 }
 
@@ -682,7 +716,7 @@ function baseCard(entity, favored) {
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
     title: entity.title,
-    cover: covers.forId(entity.id),
+    cover: entity.img,
     description: entity.summary,
     extra: '',
     tags: [],
@@ -721,7 +755,7 @@ function toDetail(entity, t, favored) {
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
     title: entity.title,
-    cover: covers.forId(entity.id),
+    cover: entity.img,
     content: entity.content || entity.summary,
     tags: [],
     metas: metas,
@@ -2369,6 +2403,7 @@ var favoriteStore = require('../../services/favorite-store');
 var session = require('../../services/session-store');
 var locale = require('../../services/locale-store');
 var labels = require('../../locale/labels');
+var covers = require('../../utils/covers');
 
 var state = {
   routeKey: '',
@@ -2556,7 +2591,10 @@ function homePage(t) {
     { key: 'other', label: t.filter_other }
   ];
   var cards = feed.homeCards(state.homeFilter, t);
-  var html = '<div class="page" data-page="home"><div class="banner"><div class="banner-text"><div class="banner-title">'
+  var html = '<div class="page" data-page="home"><div class="banner">'
+    + '<img class="banner-photo" src="' + esc(asset(covers.banner)) + '" alt="">'
+    + '<div class="banner-shade"></div>'
+    + '<div class="banner-text"><div class="banner-title">'
     + esc(t.banner_title) + '</div><div class="banner-sub">' + esc(t.banner_sub) + '</div></div></div>';
   html += '<div class="filter-row">';
   for (var i = 0; i < filters.length; i++) {
@@ -2758,7 +2796,7 @@ function fbtiPage(t) {
 }
 
 function joinPage(t) {
-  return '<div data-page="join" class="join"><img src="assets/placeholders/join.jpg" alt=""><div class="join-label">' + esc(t.join_placeholder) + '</div></div>';
+  return '<div data-page="join" class="join"><div class="join-canvas">' + esc(t.join_placeholder) + '</div></div>';
 }
 
 function languagePage(t) {

@@ -24,39 +24,34 @@ button::after {
 
 .banner {
   position: relative;
-  min-height: 320rpx;
+  height: 320rpx;
   border-radius: 24rpx;
   overflow: hidden;
   margin-bottom: 32rpx;
-  padding: 32rpx;
-  display: flex;
-  align-items: flex-end;
-  background: linear-gradient(135deg, #9f2438 0%, #e84a5f 48%, #ff9a62 100%);
 }
 
-.banner-orb {
+.banner-photo {
   position: absolute;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.orb-a {
-  width: 220rpx;
-  height: 220rpx;
-  right: -48rpx;
-  top: -64rpx;
-}
-
-.orb-b {
-  width: 180rpx;
-  height: 180rpx;
-  left: -40rpx;
-  bottom: -70rpx;
-  background: rgba(0, 0, 0, 0.08);
+.banner-shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 60%);
 }
 
 .banner-text {
-  position: relative;
+  position: absolute;
+  left: 32rpx;
+  right: 32rpx;
+  bottom: 32rpx;
   z-index: 1;
   color: #fff;
   text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.25);
@@ -383,21 +378,12 @@ button::after {
   border-radius: 16rpx;
 }
 
-.join {
-  position: relative;
-}
-
-.join-img {
-  width: 100%;
-  display: block;
-}
-
-.join-label {
-  position: absolute;
-  left: 48rpx;
-  right: 48rpx;
-  top: 36%;
-  text-align: center;
+.join-canvas {
+  height: 2400rpx;
+  background: #d0d0d0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #888;
   font-size: 32rpx;
 }

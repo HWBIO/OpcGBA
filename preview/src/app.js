@@ -11,6 +11,7 @@ var favoriteStore = require('../../services/favorite-store');
 var session = require('../../services/session-store');
 var locale = require('../../services/locale-store');
 var labels = require('../../locale/labels');
+var covers = require('../../utils/covers');
 
 var state = {
   routeKey: '',
@@ -198,7 +199,10 @@ function homePage(t) {
     { key: 'other', label: t.filter_other }
   ];
   var cards = feed.homeCards(state.homeFilter, t);
-  var html = '<div class="page" data-page="home"><div class="banner"><div class="banner-text"><div class="banner-title">'
+  var html = '<div class="page" data-page="home"><div class="banner">'
+    + '<img class="banner-photo" src="' + esc(asset(covers.banner)) + '" alt="">'
+    + '<div class="banner-shade"></div>'
+    + '<div class="banner-text"><div class="banner-title">'
     + esc(t.banner_title) + '</div><div class="banner-sub">' + esc(t.banner_sub) + '</div></div></div>';
   html += '<div class="filter-row">';
   for (var i = 0; i < filters.length; i++) {
@@ -400,7 +404,7 @@ function fbtiPage(t) {
 }
 
 function joinPage(t) {
-  return '<div data-page="join" class="join"><img src="assets/placeholders/join.jpg" alt=""><div class="join-label">' + esc(t.join_placeholder) + '</div></div>';
+  return '<div data-page="join" class="join"><div class="join-canvas">' + esc(t.join_placeholder) + '</div></div>';
 }
 
 function languagePage(t) {

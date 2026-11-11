@@ -97,6 +97,28 @@ function assertModels() {
   if (!wrapped[1] || wrapped[1].kind !== 'activity' || !wrapped[1].entity || !wrapped[1].entity.location) {
     throw new Error('Home feed is not wrapping activity entities');
   }
+  var covers = require('../utils/covers');
+  var listedNews = news.list();
+  if (listedNews.length !== covers.pool.length) {
+    throw new Error('News count should match the demo photo pool');
+  }
+  for (var n = 0; n < listedNews.length; n++) {
+    if (listedNews[n].img !== covers.pool[n]) {
+      throw new Error('News ' + listedNews[n].id + ' is not the ordered demo photo');
+    }
+  }
+  if (covers.banner !== '/assets/images/banner-home.jpg') {
+    throw new Error('Home banner is not the local demo photo');
+  }
+  if (covers.forId(101) !== '/assets/images/picsum-1021.jpg' || covers.forId(1) !== '/assets/images/picsum-1016.jpg' || covers.forId(8) !== '/assets/images/picsum-1015.jpg') {
+    throw new Error('Demo photo pool index is wrong');
+  }
+  var activityDetail = activity.toDetail(activity.getById(101), { location: 'x', fee: 'x', time: 'x' }, false);
+  var communityDetail = community.toDetail(community.getById(1), { operator: 'x', highlights: 'x' }, false);
+  var jobDetail = job.toDetail(job.getById(8), { employer: 'x', deadline: 'x' }, false);
+  if (activityDetail.cover !== covers.forId(101) || communityDetail.cover !== covers.forId(1) || jobDetail.cover !== covers.forId(8)) {
+    throw new Error('Activity, community, or job detail left the demo photo pool');
+  }
 }
 
 function copyTree(src, dest) {
@@ -110,13 +132,31 @@ function copyTree(src, dest) {
 }
 
 function copyPreviewAssets() {
+  if (fs.existsSync(path.join(root, 'assets', 'placeholders'))) {
+    throw new Error('Remove assets/placeholders before building the preview');
+  }
   var dest = path.join(root, 'preview', 'assets');
   fs.rmSync(dest, { recursive: true, force: true });
-  copyTree(path.join(root, 'assets', 'placeholders'), path.join(dest, 'placeholders'));
+  copyTree(path.join(root, 'assets', 'images'), path.join(dest, 'images'));
   copyTree(path.join(root, 'assets', 'tab'), path.join(dest, 'tab'));
-  ['placeholders/p1.jpg', 'placeholders/join.jpg', 'tab/home.png', 'tab/home-active.png'].forEach(function (rel) {
+  [
+    'images/banner-home.jpg',
+    'images/picsum-1015.jpg',
+    'images/picsum-1016.jpg',
+    'images/picsum-1018.jpg',
+    'images/picsum-1019.jpg',
+    'images/picsum-1020.jpg',
+    'images/picsum-1021.jpg',
+    'images/picsum-1022.jpg',
+    'images/picsum-1023.jpg',
+    'tab/home.png',
+    'tab/home-active.png'
+  ].forEach(function (rel) {
     if (!fs.existsSync(path.join(dest, rel))) throw new Error('Missing copied asset ' + rel);
   });
+  if (fs.existsSync(path.join(dest, 'placeholders'))) {
+    throw new Error('Preview still contains placeholders');
+  }
 }
 
 function main() {
@@ -201,7 +241,7 @@ function main() {
     '</html>',
     ''
   ].join('\n');
-  if (/src="https?:|href="https?:|\.\.\/assets\//i.test(html)) {
+  if (/src="https?:|href="https?:|\.\.\/assets\/|picsum\.photos|meetup\.com|placeholders\/|join\.jpg|\/p[1-8]\.jpg/i.test(html)) {
     throw new Error('Preview HTML should stay inside preview/ and off the network');
   }
   fs.mkdirSync(path.dirname(outFile), { recursive: true });

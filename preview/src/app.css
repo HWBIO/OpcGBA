@@ -105,17 +105,34 @@ button { border: none; background: none; cursor: pointer; }
 .tab-item.active { color: var(--primary); }
 .page { padding: 12px 12px 20px; }
 .banner {
-  min-height: 160px;
+  height: 160px;
   border-radius: 12px;
   margin-bottom: 16px;
   position: relative;
   overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  padding: 16px;
-  background: linear-gradient(135deg, #9f2438 0%, #e84a5f 48%, #ff9a62 100%);
 }
-.banner-text { color: white; position: relative; z-index: 1; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.banner-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.banner-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 60%);
+}
+.banner-text {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  color: white;
+  z-index: 1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
 .banner-title { font-size: 18px; font-weight: 700; line-height: 1.4; }
 .banner-sub { font-size: 13px; font-weight: 400; margin-top: 4px; }
 .filter-wrap { margin-bottom: 12px; }
@@ -328,14 +345,13 @@ button { border: none; background: none; cursor: pointer; }
   background: #f7f8fa;
   border-radius: 8px;
 }
-.join { position: relative; min-height: 100%; }
-.join img { width: 100%; display: block; }
-.join-label {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  top: 36%;
-  text-align: center;
+.join { min-height: 100%; }
+.join-canvas {
+  height: 1200px;
+  background: #d0d0d0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #888;
   font-size: 16px;
 }

@@ -43,7 +43,7 @@ npm run preview:build
 - `locale/`：界面文案，支持简体中文、English、繁體中文。示例正文仍是中文。
 - `components/`：城市筛选、卡片、标签、详情骨架。组件只接收整理好的展示数据。
 - `pages/`：页面。
-- `assets/`：本地占位图和底部标签图标，不请求外网图片。
+- `assets/`：`images/` 是原单页演示照片的本地副本（首页横幅，以及资讯封面和其余条目共用的照片池）。`tab/` 是底部标签图标。预览和小程序都读这些本地文件，不请求外网图片。
 
 新增一类内容时，增加自己的 `models` 与 `data` 文件，并在收藏、信息流和跳转里单独登记。不要往一个共用对象上补字段。
 
@@ -63,8 +63,8 @@ npm run preview:build
 | `pages/verify/verify` | 姓名、证件类型、证件号、证件照片。状态只保存在本地 |
 | `pages/favorites/favorites` | 收藏目录：资讯/政策、活动、社区、工作 |
 | `pages/fav-list/fav-list` | 某一类收藏 |
-| `pages/fbti/fbti` | FBTI 占位页 |
-| `pages/join/join` | 加入页长图占位 |
+| `pages/fbti/fbti` | FBTI 页。原演示没有照片，这里只保留说明文字 |
+| `pages/join/join` | 加入页。原演示没有照片，这里是灰底说明文字 |
 | `pages/language/language` | 语言切换 |
 
 ## 本地数据

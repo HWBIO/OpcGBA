@@ -17,7 +17,8 @@ function create(raw) {
     category: raw.category,
     source: raw.source || '',
     summary: raw.summary || '',
-    content: raw.content || ''
+    content: raw.content || '',
+    img: raw.img || covers.forId(raw.id)
   };
 }
 
@@ -55,7 +56,7 @@ function baseCard(entity, favored) {
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
     title: entity.title,
-    cover: covers.forId(entity.id),
+    cover: entity.img,
     description: entity.summary,
     extra: '',
     tags: [],
@@ -94,7 +95,7 @@ function toDetail(entity, t, favored) {
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
     title: entity.title,
-    cover: covers.forId(entity.id),
+    cover: entity.img,
     content: entity.content || entity.summary,
     tags: [],
     metas: metas,
