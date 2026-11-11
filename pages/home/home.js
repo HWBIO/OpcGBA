@@ -3,10 +3,12 @@ const localeStore = require('../../services/locale-store');
 const feedService = require('../../services/feed-service');
 const favoriteStore = require('../../services/favorite-store');
 const navigation = require('../../services/navigation');
+const covers = require('../../utils/covers');
 
 Page({
   behaviors: [localeBehavior],
   data: {
+    banner: covers.banner,
     filter: 'all',
     filters: [],
     cards: [],
