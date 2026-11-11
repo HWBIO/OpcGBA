@@ -24,7 +24,11 @@ var state = {
   profileForm: null,
   verifyForm: null,
   timer: null,
-  toastTimer: null
+  toastTimer: null,
+  detailView: null,
+  sheet: '',
+  contact: null,
+  chat: null
 };
 
 var MODELS = {
@@ -61,12 +65,21 @@ function parseRoute() {
 }
 
 function isRoot(route) {
+  if (state.chat) return false;
   if (route.name === 'home' || route.name === 'mine') return true;
   if ((route.name === 'news' || route.name === 'community') && !route.id) return true;
   return false;
 }
 
+function detailKind(route) {
+  if (state.chat) return '';
+  if (!route.id) return '';
+  if (route.name === 'news' || route.name === 'activity' || route.name === 'community' || route.name === 'job') return route.name;
+  return '';
+}
+
 function titleFor(route, t) {
+  if (state.chat) return t.chat_title;
   if (route.name === 'home') return t.tab_home;
   if (route.name === 'news') return route.id ? t.nav_detail : t.tab_news;
   if (route.name === 'community') return route.id ? t.nav_detail : t.tab_community;
@@ -113,6 +126,16 @@ function tagsHtml(tags, colored) {
   return html;
 }
 
+function factsHtml(view) {
+  var facts = view.facts || [];
+  var html = '';
+  for (var i = 0; i < facts.length; i++) {
+    if (!facts[i].value) continue;
+    html += '<div class="fact">' + esc(facts[i].label) + esc(facts[i].value) + '</div>';
+  }
+  return html;
+}
+
 function cardHtml(view) {
   var favClass = view.favored ? 'fav-btn active' : 'fav-btn';
   var heart = '<span class="' + favClass + '" data-action="fav" data-key="' + esc(view.favoriteKey) + '">♥</span>';
@@ -124,8 +147,18 @@ function cardHtml(view) {
       + '<img class="row-img" src="' + esc(asset(view.cover)) + '" alt="">'
       + '<div class="row-body"><div class="card-title sm">' + esc(view.title) + '</div>'
       + '<div class="card-desc sm">' + esc(view.description) + '</div>'
+      + factsHtml(view)
       + '<div class="mini-tags">' + chips + '</div></div>'
       + heart + '</div>';
+  }
+  if (view.layout === 'job') {
+    var jobBadge = view.jobBadge
+      ? '<span class="job-type ' + esc(view.jobBadge) + '">' + esc(view.jobBadgeLabel) + '</span>'
+      : '';
+    return '<div class="card card-job" data-action="open" data-kind="' + esc(view.kind) + '" data-id="' + esc(view.id) + '">'
+      + '<div class="card-body"><div class="card-title"><span>' + esc(view.title) + '</span>' + jobBadge + '</div>'
+      + '<div class="card-meta"><span class="meta-text">' + esc(view.description) + '</span>' + heart + '</div>'
+      + '<div class="card-desc">' + esc(view.meta) + '</div></div></div>';
   }
   if (view.layout === 'cover') {
     return '<div class="card" data-action="open" data-kind="' + esc(view.kind) + '" data-id="' + esc(view.id) + '">'
@@ -165,30 +198,80 @@ function cityFilter(scope, current, t) {
   return html;
 }
 
-function detailHtml(view, t) {
+function richText(value) {
+  return esc(value).replace(/\n/g, '<br>');
+}
+
+function detailShell(view, body) {
+  return '<div class="detail-page" data-template="' + esc(view.template || view.kind) + '"><img class="detail-img" src="' + esc(asset(view.cover)) + '" alt="">'
+    + '<div class="detail-body"><div class="title-wrap"><span class="fav-btn' + (view.favored ? ' active' : '') + '" data-action="fav" data-key="' + esc(view.favoriteKey) + '">♥</span>'
+    + '<div class="detail-title">' + esc(view.title) + '</div></div>'
+    + body
+    + '</div></div>';
+}
+
+function metaHtml(view) {
   var metas = '';
   var rows = view.metas || [];
   for (var i = 0; i < rows.length; i++) {
-    var row = rows[i];
-    var extra = '';
-    if (row.cert === 'verified') extra += '<span class="cert-tag cert-verified">✓ ' + esc(t.cert_verified) + '</span>';
-    if (row.cert === 'deposit') extra += '<span class="cert-tag cert-deposit">' + esc(t.cert_deposit) + '</span>';
-    if (row.jobBadge === 'part') extra += '<span class="job-type part">' + esc(t.part) + '</span>';
-    if (row.jobBadge === 'full') extra += '<span class="job-type full">' + esc(t.full) + '</span>';
-    metas += '<div class="detail-meta">' + esc(row.label) + esc(row.value) + extra + '</div>';
+    metas += '<div class="detail-meta">' + esc(rows[i].label) + esc(rows[i].value) + '</div>';
   }
-  var signup = view.showSignup
-    ? '<button type="button" class="btn btn-primary" data-action="signup">' + esc(t.signup) + '</button>'
-    : '';
-  return '<div class="detail-page"><img class="detail-img" src="' + esc(asset(view.cover)) + '" alt="">'
-    + '<div class="detail-body"><div class="title-wrap"><span class="fav-btn' + (view.favored ? ' active' : '') + '" data-action="fav" data-key="' + esc(view.favoriteKey) + '">♥</span>'
-    + '<div class="detail-title">' + esc(view.title) + '</div></div>'
-    + metas
-    + tagsHtml(view.tags, true)
-    + '<div class="detail-content">' + esc(view.content) + '</div>'
-    + '<button type="button" class="share-btn" data-action="share" data-title="' + esc(view.title) + '">' + esc(t.share) + '</button>'
-    + signup
-    + '</div></div>';
+  return metas;
+}
+
+function newsDetailHtml(view) {
+  return detailShell(view, metaHtml(view) + '<div class="detail-content">' + richText(view.content) + '</div>');
+}
+
+function activityDetailHtml(view) {
+  return detailShell(view, metaHtml(view) + '<div class="detail-content">' + richText(view.content) + '</div>');
+}
+
+function communityDetailHtml(view, t) {
+  var sections = view.sections || [];
+  var html = tagsHtml(view.tags, true);
+  for (var i = 0; i < sections.length; i++) {
+    var section = sections[i];
+    var map = section.map
+      ? ' <button type="button" class="map-btn" data-action="map">' + esc(t.map) + '</button>'
+      : '';
+    html += '<div class="section-block" data-section="' + esc(section.key) + '"><h3>' + esc(section.title) + '</h3><p>'
+      + richText(section.body) + map + '</p></div>';
+  }
+  return detailShell(view, html);
+}
+
+function jobDetailHtml(view, t) {
+  var html = '';
+  if (view.company) {
+    var badge = '<span class="job-type ' + esc(view.company.employmentType) + '">' + esc(view.company.employmentLabel) + '</span>';
+    html += '<div class="company-card"><div class="company-logo">' + esc(view.company.initial) + '</div>'
+      + '<div class="company-info"><div class="company-name">' + esc(view.company.name) + '</div>'
+      + '<div class="company-meta">' + esc(view.company.field) + ' · ' + esc(view.company.cityLabel)
+      + ' <span class="cert-tag cert-deposit">' + esc(view.company.depositLabel) + '</span></div></div></div>';
+    html += '<div class="detail-meta">' + badge + '</div>';
+  }
+  html += metaHtml(view);
+  html += tagsHtml(view.tags, true);
+  html += '<div class="detail-content">';
+  var jd = view.jd || [];
+  for (var i = 0; i < jd.length; i++) {
+    html += '<div class="jd-block" data-jd="' + esc(jd[i].key) + '">';
+    if (jd[i].title) html += '<strong>' + esc(jd[i].title) + '</strong>';
+    html += richText(jd[i].body) + '</div>';
+  }
+  html += '</div>';
+  if (view.phone) {
+    html += '<button type="button" class="contact-btn" data-action="phone" data-phone="' + esc(view.phone) + '">' + esc(t.phone_contact) + '</button>';
+  }
+  return detailShell(view, html);
+}
+
+function detailHtml(view, t) {
+  if (view.template === 'community') return communityDetailHtml(view, t);
+  if (view.template === 'job') return jobDetailHtml(view, t);
+  if (view.template === 'activity') return activityDetailHtml(view);
+  return newsDetailHtml(view);
 }
 
 function homePage(t) {
@@ -196,6 +279,7 @@ function homePage(t) {
     { key: 'all', label: t.filter_all },
     { key: 'news', label: t.filter_news },
     { key: 'activity', label: t.filter_activity },
+    { key: 'job', label: t.filter_job },
     { key: 'other', label: t.filter_other }
   ];
   var cards = feed.homeCards(state.homeFilter, t);
@@ -233,14 +317,14 @@ function communityPage(t) {
     + '<button type="button" class="sub-tab' + (state.communityTab === 'jobs' ? ' active' : '') + '" data-action="subtab" data-tab="jobs">' + esc(t.jobs) + '</button>'
     + '</div>';
   if (state.communityTab === 'jobs') {
-    var jobs = job.listByCity(state.jobsCity).slice(0, 8);
+    var jobs = job.listForBoard(state.jobsCity);
     html += cityFilter('jobs', state.jobsCity, t);
     if (!jobs.length) html += emptyHtml(t);
     for (var j = 0; j < jobs.length; j++) {
       html += cardHtml(job.toListCard(jobs[j], t, favoriteStore.has(job.favoriteKeyOf(jobs[j].id))));
     }
   } else {
-    var groups = community.listByCity(state.communityCity).slice(0, 8);
+    var groups = community.listByCity(state.communityCity);
     html += cityFilter('community', state.communityCity, t);
     if (!groups.length) html += emptyHtml(t);
     for (var i = 0; i < groups.length; i++) {
@@ -423,7 +507,19 @@ function languagePage(t) {
   return html;
 }
 
+function chatPage(t) {
+  var msgs = state.chat || [];
+  var html = '<div class="chat-page" data-page="agent-chat"><div class="chat-messages">';
+  for (var i = 0; i < msgs.length; i++) {
+    html += '<div class="chat-msg ' + esc(msgs[i].role) + '"><div class="chat-bubble">' + esc(msgs[i].text) + '</div></div>';
+  }
+  html += '</div><div class="chat-input-bar"><input class="chat-input" id="chat-input" placeholder="' + esc(t.chat_placeholder) + '">'
+    + '<button type="button" class="btn chat-send" data-action="send-chat">' + esc(t.chat_send) + '</button></div></div>';
+  return html;
+}
+
 function pageHtml(route, t) {
+  if (state.chat) return chatPage(t);
   if (route.name === 'home') return homePage(t);
   if (route.name === 'news' && !route.id) return newsPage(t);
   if (route.name === 'news') return detailPage('news', route.id, t);
@@ -461,7 +557,23 @@ function renderChrome(route, t) {
   document.getElementById('nav-title').textContent = titleFor(route, t);
   document.getElementById('nav-back').hidden = isRoot(route);
   var tabBar = document.getElementById('tab-bar');
-  tabBar.hidden = !isRoot(route);
+  var actionBar = document.getElementById('action-bar');
+  var actions = state.detailView && state.detailView.actions;
+  var showActions = !!(actions && actions.length >= 2 && !state.chat);
+  tabBar.hidden = showActions;
+  if (actionBar) actionBar.hidden = !showActions;
+  if (showActions) {
+    var buttons = [document.getElementById('action-btn-1'), document.getElementById('action-btn-2')];
+    for (var b = 0; b < buttons.length; b++) {
+      var spec = actions[b];
+      buttons[b].textContent = spec.label;
+      buttons[b].setAttribute('data-action', spec.id);
+      if (spec.id === 'fav' && state.detailView.favoriteKey) buttons[b].setAttribute('data-key', state.detailView.favoriteKey);
+      else buttons[b].removeAttribute('data-key');
+      buttons[b].style.background = 'var(--primary)';
+      buttons[b].style.color = '#fff';
+    }
+  }
   var active = activeTab(route);
   var labelsById = { home: t.tab_home, news: t.tab_news, community: t.tab_community, mine: t.tab_mine };
   var tabs = tabBar.querySelectorAll('.tab-item');
@@ -485,6 +597,57 @@ function armTimer() {
   }, wait);
 }
 
+function loadDetail(route, t) {
+  var kind = detailKind(route);
+  if (!kind) return null;
+  var model = MODELS[kind];
+  var entity = model.getById(route.id);
+  if (!entity) return null;
+  return model.toDetail(entity, t, favoriteStore.has(model.favoriteKeyOf(entity.id)));
+}
+
+function renderOverlays(t) {
+  var phone = document.getElementById('phone');
+  var old = phone.querySelectorAll('.sheet-overlay, .bottom-sheet, .dialog-overlay');
+  for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+  if (state.contact) {
+    var dialog = document.createElement('div');
+    dialog.className = 'dialog-overlay';
+    dialog.innerHTML = '<div class="dialog-box"><p>' + esc(t.contact_title) + '</p>'
+      + '<div class="checkbox-row"><label><input type="checkbox" id="allow-agent" checked> ' + esc(t.contact_agent_check) + '</label></div>'
+      + '<div class="dialog-actions">'
+      + '<button type="button" class="btn btn-primary" data-action="confirm-contact">' + esc(t.contact_agent) + '</button>'
+      + '<button type="button" class="btn btn-primary" data-action="show-email">' + esc(t.contact_mail) + '</button>'
+      + '</div></div>';
+    phone.appendChild(dialog);
+  }
+  if (state.sheet && state.detailView) {
+    var over = document.createElement('div');
+    over.className = 'sheet-overlay';
+    over.setAttribute('data-action', 'close-sheet');
+    phone.appendChild(over);
+    var sheet = document.createElement('div');
+    sheet.className = 'bottom-sheet';
+    var contact = state.detailView.contact || t.guide_contact_fallback;
+    var body = state.sheet === 'guide'
+      ? '<h3 class="sheet-title">' + esc(t.guide_title) + '</h3><div class="sheet-copy">' + richText(t.guide_body) + '</div><p class="sheet-copy"><strong>' + esc(t.guide_contact) + '</strong><br>' + esc(contact) + '</p>'
+      : '<h3 class="sheet-title">' + esc(t.delegate_title) + '</h3><div class="sheet-copy">' + esc(t.delegate_body) + '</div><p class="sheet-note">' + esc(t.delegate_note) + '</p>';
+    sheet.innerHTML = '<div class="sheet-handle"></div>' + body
+      + '<button type="button" class="btn btn-primary btn-block" data-action="close-sheet">' + esc(t.sheet_close) + '</button>';
+    phone.appendChild(sheet);
+  }
+}
+
+function openChat(type, value, t) {
+  var line = type === 'email' ? t.chat_email : t.chat_phone;
+  state.chat = [
+    { role: 'agent', text: t.chat_hello },
+    { role: 'agent', text: line + ' ' + value },
+    { role: 'user', text: t.chat_user },
+    { role: 'agent', text: t.chat_follow }
+  ];
+}
+
 function render() {
   session.settleVerification();
   var route = parseRoute();
@@ -500,11 +663,16 @@ function render() {
   if (key !== state.routeKey) {
     if (state.routeKey === 'profile:' && key !== 'profile:') state.profileForm = null;
     if (state.routeKey === 'verify:' && key !== 'verify:') state.verifyForm = null;
+    state.sheet = '';
+    state.contact = null;
+    state.chat = null;
     state.routeKey = key;
   }
+  state.detailView = state.chat ? null : loadDetail(route, t);
   renderChrome(route, t);
   content.innerHTML = pageHtml(route, t);
   content.scrollTop = scroll;
+  renderOverlays(t);
   armTimer();
 }
 
@@ -523,10 +691,23 @@ function onClick(event) {
   var action = el.getAttribute('data-action');
   var t = locale.pack();
   if (action === 'back') {
+    if (state.chat) {
+      state.chat = null;
+      render();
+      return;
+    }
+    if (state.sheet) {
+      state.sheet = '';
+      render();
+      return;
+    }
     history.back();
     return;
   }
   if (action === 'tab') {
+    state.sheet = '';
+    state.contact = null;
+    state.chat = null;
     go('#/' + el.getAttribute('data-tab'));
     return;
   }
@@ -575,7 +756,64 @@ function onClick(event) {
     return;
   }
   if (action === 'share') {
-    toast(el.getAttribute('data-title') || t.share);
+    toast(t.share_copied);
+    return;
+  }
+  if (action === 'map') {
+    window.alert(t.map_soon);
+    return;
+  }
+  if (action === 'guide') {
+    state.sheet = 'guide';
+    render();
+    return;
+  }
+  if (action === 'delegate') {
+    state.sheet = 'apply';
+    render();
+    return;
+  }
+  if (action === 'close-sheet') {
+    state.sheet = '';
+    render();
+    return;
+  }
+  if (action === 'apply') {
+    var current = state.detailView || {};
+    var value = current.email || current.phone || 'hr@example.com';
+    state.contact = { type: current.email ? 'email' : 'phone', value: value };
+    render();
+    return;
+  }
+  if (action === 'phone') {
+    state.contact = { type: 'phone', value: el.getAttribute('data-phone') || '' };
+    render();
+    return;
+  }
+  if (action === 'confirm-contact') {
+    var allow = document.getElementById('allow-agent');
+    var pending = state.contact;
+    var checked = !allow || allow.checked;
+    state.contact = null;
+    if (checked && pending) openChat(pending.type, pending.value, t);
+    else toast(t.contact_cancel);
+    render();
+    return;
+  }
+  if (action === 'show-email') {
+    var mail = state.contact ? state.contact.value : '';
+    state.contact = null;
+    toast(t.employer_mail + mail);
+    render();
+    return;
+  }
+  if (action === 'send-chat') {
+    var input = document.getElementById('chat-input');
+    var text = input && input.value.trim();
+    if (!text || !state.chat) return;
+    state.chat.push({ role: 'user', text: text });
+    state.chat.push({ role: 'agent', text: t.chat_reply });
+    render();
     return;
   }
   if (action === 'login') {

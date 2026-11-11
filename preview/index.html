@@ -23,33 +23,27 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { min-height: 100%; }
 body {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
   background: #e5e5e5;
   color: var(--text);
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  padding: 24px 16px 40px;
+  min-height: 100vh;
+  padding: 20px;
 }
 button, input { font-family: inherit; }
 button { border: none; background: none; cursor: pointer; }
-.caption {
-  color: #666;
-  font-size: 13px;
-  margin-bottom: 16px;
-  text-align: center;
-}
 .phone {
   width: 375px;
   height: 812px;
+  flex: none;
   background: var(--bg);
   border-radius: 36px;
   overflow: hidden;
   position: relative;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   border: 8px solid #1a1a1a;
-  display: flex;
-  flex-direction: column;
 }
 .status-bar {
   height: 44px;
@@ -60,11 +54,10 @@ button { border: none; background: none; cursor: pointer; }
   padding: 0 16px;
   font-size: 14px;
   font-weight: 600;
-  flex: none;
+  color: #000;
 }
 .nav-bar {
-  height: calc(44px + env(safe-area-inset-top));
-  padding-top: env(safe-area-inset-top);
+  height: 44px;
   background: white;
   display: flex;
   align-items: center;
@@ -73,7 +66,6 @@ button { border: none; background: none; cursor: pointer; }
   font-weight: 600;
   border-bottom: 1px solid var(--border);
   position: relative;
-  flex: none;
 }
 .nav-bar .back {
   position: absolute;
@@ -87,20 +79,39 @@ button { border: none; background: none; cursor: pointer; }
 }
 .nav-bar .back[hidden] { display: none; }
 .content {
-  flex: 1;
+  height: calc(100% - 44px - 44px - 50px);
   overflow-y: auto;
   background: var(--bg);
   -webkit-overflow-scrolling: touch;
 }
-.tab-bar {
-  height: calc(50px + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+.tab-bar, .action-bar {
+  height: 50px;
   background: white;
   display: flex;
   border-top: 1px solid var(--border);
-  flex: none;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
 }
-.tab-bar[hidden] { display: none; }
+.action-bar {
+  padding: 0 12px;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+.tab-bar[hidden], .action-bar[hidden] { display: none; }
+.action-bar .btn {
+  flex: 1;
+  width: auto;
+  margin: 0;
+  height: 36px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--primary);
+  color: #fff;
+}
+.action-bar .btn:active { opacity: 0.8; }
 .tab-item {
   flex: 1;
   display: flex;
@@ -175,6 +186,9 @@ button { border: none; background: none; cursor: pointer; }
 .meta-text { flex: 1; min-width: 0; line-height: 1.5; }
 .card-desc { font-size: 13px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5; }
 .card-desc.sm { font-size: 12px; margin-top: 0; }
+.fact { font-size: 12px; color: #888; margin-top: 2px; line-height: 1.4; }
+.card-job .card-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.card-job .job-type { margin-left: 0; flex: none; }
 .card-row { display: flex; align-items: stretch; }
 .row-img {
   width: 92px;
@@ -238,8 +252,8 @@ button { border: none; background: none; cursor: pointer; }
   font-size: 14px;
   font-weight: 500;
 }
-.btn-primary { background: var(--primary); color: white; width: 100%; margin-top: 12px; }
-.btn-block { width: 100%; margin-top: 20px; height: 40px; border-radius: 20px; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-block { width: 100%; margin-top: 20px; height: 40px; border-radius: 20px; background: var(--primary); color: white; }
 .sub-tabs { display: flex; background: white; border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
 .sub-tab {
   flex: 1;
@@ -368,7 +382,7 @@ button { border: none; background: none; cursor: pointer; }
 .toast {
   position: absolute;
   left: 50%;
-  bottom: calc(78px + env(safe-area-inset-bottom));
+  bottom: 62px;
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.78);
   color: white;
@@ -377,36 +391,119 @@ button { border: none; background: none; cursor: pointer; }
   font-size: 13px;
   opacity: 0;
   pointer-events: none;
-  z-index: 5;
+  z-index: 20;
   max-width: 260px;
   text-align: center;
 }
 .toast.show { opacity: 1; }
 #id-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
-
-@media (max-width: 520px), ((hover: none) and (pointer: coarse)) {
-  body {
-    padding: 0;
-    background: var(--bg);
-  }
-  .caption { display: none; }
-  .phone {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .status-bar { display: none; }
+.section-block { margin: 18px 0 10px; }
+.section-block h3 { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+.section-block p { font-size: 14px; line-height: 1.7; color: #444; }
+.map-btn {
+  margin-left: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #666;
 }
+.company-card {
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0;
+  border: 1px solid #eee;
+}
+.company-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 600;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+.company-info { flex: 1; min-width: 0; }
+.company-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.company-meta { font-size: 12px; color: #888; }
+.jd-block { margin-bottom: 12px; font-size: 14px; line-height: 1.7; color: #444; }
+.jd-block strong { display: block; margin-bottom: 4px; color: #1a1a1a; }
+.contact-btn {
+  display: inline-block;
+  margin: 6px 8px 0 0;
+  padding: 6px 14px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-size: 13px;
+}
+.sheet-overlay, .dialog-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 30;
+}
+.dialog-overlay { display: flex; align-items: center; justify-content: center; }
+.dialog-box {
+  background: white;
+  width: 280px;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+.dialog-box p { margin-bottom: 16px; font-size: 15px; }
+.checkbox-row { margin: 12px 0; font-size: 13px; text-align: left; }
+.dialog-actions { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+.dialog-actions .btn { border-radius: 8px; padding: 0 16px; height: 36px; }
+.bottom-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  background: white;
+  border-radius: 16px 16px 0 0;
+  padding: 20px 16px 30px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 40;
+  max-height: 60%;
+  overflow-y: auto;
+}
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  background: #ddd;
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+.sheet-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+.sheet-copy { font-size: 14px; line-height: 1.7; color: #444; }
+.sheet-note { margin-top: 12px; color: #888; font-size: 13px; }
+.chat-page { display: flex; flex-direction: column; height: 100%; background: #f7f8fa; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 12px; }
+.chat-msg { margin-bottom: 12px; max-width: 80%; }
+.chat-msg.user { margin-left: auto; text-align: right; }
+.chat-bubble { display: inline-block; padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; text-align: left; }
+.chat-msg.user .chat-bubble { background: var(--primary); color: white; }
+.chat-msg.agent .chat-bubble { background: white; color: #333; }
+.chat-input-bar { display: flex; padding: 8px; background: white; border-top: 1px solid #eee; gap: 8px; }
+.chat-input { flex: 1; padding: 8px 12px; border: 1px solid #eee; border-radius: 18px; }
+.chat-send { flex: none; width: 60px; background: var(--primary); color: white; }
 
 </style>
 </head>
 <body>
-<p class="caption">OPCGBA 原型预览。双击此文件用浏览器打开，无需安装或联网。</p>
 <div class="phone" id="phone">
-  <div class="status-bar"><span>9:41</span><span>OPCGBA</span><span>100%</span></div>
+  <div class="status-bar"><span>9:41</span><span>OPCGBA</span><span>●●● 100%</span></div>
   <div class="nav-bar">
     <button type="button" class="back" id="nav-back" data-action="back" hidden>‹</button>
     <span id="nav-title">首页</span>
@@ -417,6 +514,10 @@ button { border: none; background: none; cursor: pointer; }
     <button type="button" class="tab-item" data-action="tab" data-tab="news"><img alt="" data-icon="news" src="assets/tab/news.png"><span data-label="news">资讯</span></button>
     <button type="button" class="tab-item" data-action="tab" data-tab="community"><img alt="" data-icon="community" src="assets/tab/community.png"><span data-label="community">社区</span></button>
     <button type="button" class="tab-item" data-action="tab" data-tab="mine"><img alt="" data-icon="mine" src="assets/tab/mine.png"><span data-label="mine">我的</span></button>
+  </div>
+  <div class="action-bar" id="action-bar" hidden>
+    <button type="button" class="btn btn-primary" id="action-btn-1"></button>
+    <button type="button" class="btn btn-primary" id="action-btn-2"></button>
   </div>
   <div class="toast" id="toast"></div>
   <input id="id-file" type="file" accept="image/*" aria-hidden="true">
@@ -469,13 +570,13 @@ function __requireFrom(fromFile) {
   };
 }
 __modules["data/news.js"] = function (module, exports, require) {
-/** Local news / policy records for the prototype. */
+/** Local news records for the prototype. articleType is 访谈 | 新闻 | 特稿. */
 module.exports = [
   {
     id: 1,
     title: '广东省出台全国首个省级AI OPC专项政策',
     city: '广州',
-    category: '政策',
+    articleType: '特稿',
     source: '广东省发改委',
     summary: '到2028年建成百个OPC生态社区，培育千家标杆企业。',
     content: '广东省发展改革委发布《广东省支持人工智能OPC创新发展行动方案（2026-2028年）》，明确到2026年先行培育10个具有引领效应的人工智能OPC生态社区。政策涵盖算力补贴、空间支持、场景开放等多方面。',
@@ -485,7 +586,7 @@ module.exports = [
     id: 2,
     title: '深圳前海发布OPC“八个零”全链条服务',
     city: '深圳',
-    category: '政策',
+    articleType: '新闻',
     source: '前海管理局',
     summary: '零负担入驻、零成本智算、零距离场景等八项举措。',
     content: '前海管理局推出OPC国际社区，提供“八个零”服务：零负担入驻、零操心安居、零成本智算、零距离场景、零抵押信贷、零顾虑基金、零等待激励、零跑腿服务。',
@@ -495,7 +596,7 @@ module.exports = [
     id: 3,
     title: '珠海香洲OPC社区推出“拎包开干”模式',
     city: '珠海',
-    category: '资讯',
+    articleType: '访谈',
     source: '珠海日报',
     summary: '1元租金起，近2000套人才公寓免费住。',
     content: '珠海香洲创港OPC社区正式启航，定位为“拎包开干”型创新空间。提供1元租金、精装修交付、人才公寓免费住等支持，政务一体机可办理近200项业务。',
@@ -505,7 +606,7 @@ module.exports = [
     id: 4,
     title: '东莞松山湖模立方OPC生态社区开营',
     city: '东莞',
-    category: '资讯',
+    articleType: '新闻',
     source: '东莞发布',
     summary: '一主两副布局，联动深圳与香港资源。',
     content: '东莞松山湖模立方OPC生态社区正式开营，采用“一主两副”布局，主基地松山湖，副基地深圳和香港，聚焦AI应用与智能硬件。',
@@ -515,7 +616,7 @@ module.exports = [
     id: 5,
     title: '广州琶洲元创OPC社区启动千万孵化基金',
     city: '广州',
-    category: '政策',
+    articleType: '特稿',
     source: '海珠发布',
     summary: '联合中科科创设立1000万元专项基金。',
     content: '琶洲元创·OPC社区开门迎新，联合中科科创设立首笔1000万元专项OPC创业孵化基金，采用投孵联动模式，支持早期硬科技项目。',
@@ -525,7 +626,7 @@ module.exports = [
     id: 6,
     title: '大湾区首个OPC港澳服务社区落地天河',
     city: '广州',
-    category: '资讯',
+    articleType: '访谈',
     source: '天河发布',
     summary: '为港澳青年提供七免两低支持。',
     content: '粤港澳大湾区首个OPC港澳服务社区在天河区双创基地揭牌，推出免租金、免水电、免费政策辅导等“七免两低”配套。',
@@ -535,7 +636,7 @@ module.exports = [
     id: 7,
     title: '佛山泛家居出海OPC国际生态社区启航',
     city: '佛山',
-    category: '资讯',
+    articleType: '新闻',
     source: '佛山日报',
     summary: '聚焦泛家居+AI+OPC出海新路径。',
     content: '佛山依托产业优势，打造泛家居出海OPC国际生态社区，帮助中小微企业通过AI与OPC模式实现出海。',
@@ -545,7 +646,7 @@ module.exports = [
     id: 8,
     title: '惠州仲恺设立全市首个OPC专属服务窗口',
     city: '惠州',
-    category: '政策',
+    articleType: '特稿',
     source: '惠州发布',
     summary: '工商、银行、社保“一件事”一日办结。',
     content: '惠州仲恺高新区设立OPC专属服务窗口，整合工商登记、银行开户、社保开户，力争一日办结，降低创业行政成本。',
@@ -645,22 +746,24 @@ function cityLabel(city, t) {
   return label || city;
 }
 
-function newsCategoryLabel(category, t) {
-  if (category === '政策') return t.policy;
-  if (category === '资讯') return t.news_type;
-  return category || '';
+function articleTypeLabel(articleType, t) {
+  if (articleType === '访谈') return t.article_interview;
+  if (articleType === '新闻') return t.article_news;
+  if (articleType === '特稿') return t.article_feature;
+  return articleType || '';
 }
 
 module.exports = {
   cityLabel: cityLabel,
-  newsCategoryLabel: newsCategoryLabel
+  articleTypeLabel: articleTypeLabel
 };
 
 };
 __modules["models/news.js"] = function (module, exports, require) {
 /**
  * News / policy.
- * Fields: id, title, city, category (政策|资讯), source, summary, content.
+ * Fields: id, title, city, articleType (访谈|新闻|特稿), source, summary, content, img.
+ * articleType is an enum on this model only. It is not a tag and not a subcategory tree.
  * Favorite key: news:{id}
  */
 const records = require('../data/news');
@@ -669,12 +772,19 @@ const { joinMeta } = require('../utils/text');
 const favoriteKey = require('./favorite-key');
 const labels = require('../locale/labels');
 
+const ARTICLE_TYPES = ['访谈', '新闻', '特稿'];
+
+function articleTypeOf(raw) {
+  if (ARTICLE_TYPES.indexOf(raw.articleType) >= 0) return raw.articleType;
+  return '新闻';
+}
+
 function create(raw) {
   return {
     id: raw.id,
     title: raw.title,
     city: raw.city,
-    category: raw.category,
+    articleType: articleTypeOf(raw),
     source: raw.source || '',
     summary: raw.summary || '',
     content: raw.content || '',
@@ -710,6 +820,14 @@ function favoriteKeyOf(id) {
   return favoriteKey.build('news', id);
 }
 
+function sourceText(entity, t) {
+  return entity.source ? t.source + entity.source : '';
+}
+
+function typeText(entity, t) {
+  return t.article_type + labels.articleTypeLabel(entity.articleType, t);
+}
+
 function baseCard(entity, favored) {
   return {
     kind: 'news',
@@ -723,14 +841,15 @@ function baseCard(entity, favored) {
     favored: !!favored,
     jobBadge: '',
     jobBadgeLabel: '',
-    chips: []
+    chips: [],
+    facts: []
   };
 }
 
 function toFeedCard(entity, t, favored) {
   const card = baseCard(entity, favored);
   card.layout = 'cover';
-  card.meta = joinMeta([labels.cityLabel(entity.city, t) || t.nationwide, t.filter_news]);
+  card.meta = joinMeta([sourceText(entity, t), typeText(entity, t)]);
   return card;
 }
 
@@ -739,18 +858,18 @@ function toListCard(entity, t, favored) {
   card.layout = 'cover';
   card.meta = joinMeta([
     labels.cityLabel(entity.city, t),
-    labels.newsCategoryLabel(entity.category, t),
-    entity.source
+    sourceText(entity, t),
+    typeText(entity, t)
   ]);
   return card;
 }
 
 function toDetail(entity, t, favored) {
   const metas = [];
-  if (entity.source) {
-    metas.push({ label: t.source, value: entity.source, cert: '', jobBadge: '' });
-  }
+  if (entity.source) metas.push({ label: t.source, value: entity.source, cert: '', jobBadge: '' });
+  metas.push({ label: t.article_type, value: labels.articleTypeLabel(entity.articleType, t), cert: '', jobBadge: '' });
   return {
+    template: 'news',
     kind: 'news',
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
@@ -760,7 +879,11 @@ function toDetail(entity, t, favored) {
     tags: [],
     metas: metas,
     showSignup: false,
-    favored: !!favored
+    favored: !!favored,
+    actions: [
+      { id: 'fav', label: favored ? t.saved : t.favorite },
+      { id: 'share', label: t.share }
+    ]
   };
 }
 
@@ -774,6 +897,7 @@ function toFavoriteRow(entity, t) {
 }
 
 module.exports = {
+  ARTICLE_TYPES: ARTICLE_TYPES,
   list: list,
   getById: getById,
   listByCity: listByCity,
@@ -928,6 +1052,14 @@ function isFree(entity) {
   return entity.fee === '免费';
 }
 
+function factsOf(entity, t) {
+  return [
+    { label: t.time, value: entity.time },
+    { label: t.location, value: entity.location },
+    { label: t.fee, value: entity.fee }
+  ];
+}
+
 function toListCard(entity, t, favored) {
   return {
     kind: 'activity',
@@ -946,16 +1078,18 @@ function toListCard(entity, t, favored) {
     chips: [
       { key: 'kind', text: t.activity },
       { key: 'city', text: labels.cityLabel(entity.city, t) }
-    ]
+    ],
+    facts: factsOf(entity, t)
   };
 }
 
 function toDetail(entity, t, favored) {
   const metas = [];
+  if (entity.time) metas.push({ label: t.time, value: entity.time, cert: '', jobBadge: '' });
   if (entity.location) metas.push({ label: t.location, value: entity.location, cert: '', jobBadge: '' });
   if (entity.fee) metas.push({ label: t.fee, value: entity.fee, cert: '', jobBadge: '' });
-  if (entity.time) metas.push({ label: t.time, value: entity.time, cert: '', jobBadge: '' });
   return {
+    template: 'activity',
     kind: 'activity',
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
@@ -964,8 +1098,13 @@ function toDetail(entity, t, favored) {
     content: entity.content || entity.summary,
     tags: [],
     metas: metas,
+    facts: factsOf(entity, t),
     showSignup: isFree(entity),
-    favored: !!favored
+    favored: !!favored,
+    actions: [
+      { id: 'fav', label: favored ? t.saved : t.favorite },
+      { id: 'signup', label: t.signup_action }
+    ]
   };
 }
 
@@ -1072,6 +1211,149 @@ module.exports = [
     summary: '依托智能家居产业基础。',
     highlights: '场景验证、供应链对接',
     detail: '为OPC提供场景验证与供应链对接。'
+  },
+  {
+    id: 9,
+    name: 'O-Hub社区',
+    city: '北京',
+    operator: '数字人基地',
+    tags: ['数字人', 'AI'],
+    summary: '全国首个数字员工全要素微生态样板。',
+    highlights: '社区空间层打破传统园区的“瓦片经济”模式，在同一地块内融合四类空间：共享工位满足日常办公需求；共享展厅、路演厅及接待厅支持产品展示与商务对接；光场采集平台、动作捕捉平台、算力机房、直播录音室为技术研发和内容生产提供硬核支撑；更有OPC人才公寓，实现职住平衡。',
+    detail: 'O-Hub社区坐落于北京市朝阳区广顺北大街17号北京市数字人基地，在此基础上转型升级为O-Hub（One-Person Hub，一人公司枢纽）社区，从传统数字人产业迈向以数字员工赋能OPC发展的新模式，目标是建设成为领先的OPC生态服务平台。社区总体定位是打造全国首个集空间承载、技术支撑、市场交易、标准认证于一体的数字员工全要素微生态样板。',
+    policy: '社区搭建了四大服务平台：一站式服务平台覆盖工商注册、财税管理、法务咨询、政策辅导等全流程需求；大模型备案服务站提供合规咨询与材料辅导；科技金融矩阵整合银行与投资机构资源；应用场景对接平台面向龙头企业发布需求清单，帮助OPC企业拿到真实订单。',
+    address: '北京市朝阳区广顺北大街17号3数智云科共享孵化中心',
+    contact: '张立敏：18610103473'
+  },
+  {
+    id: 10,
+    name: '星地（朝阳）OPC开源创业社区',
+    city: '北京',
+    operator: '星地中心',
+    tags: ['AIGC', '开源'],
+    summary: '聚焦AIGC、Vibe Coding的超级个体成长摇篮。',
+    highlights: '提供多个自由工位的轻量化办公空间，灵活适配“一人公司”的轻量化创业模式，大幅降低创业启动成本。',
+    detail: '位于中关村互联网3.0产业园（星地中心），聚焦AIGC、Vibe Coding、AI+互动内容，构建“空间+算力+工具矩阵+生态”四位一体服务体系，致力于打造“超级个体”的成长摇篮。',
+    policy: '开放AI工具矩阵及共性技术平台；配备集展示、路演、会议等功能于一体的智慧互动空间；提供创业辅导、资源对接和产业链接服务，构建OPC创业垂直生态。',
+    address: '星地中心（北京市朝阳区酒仙桥北路乙十号院）',
+    contact: '肖广鑫：15611211150'
+  },
+  {
+    id: 11,
+    name: '光智工坊OPC社区',
+    city: '北京',
+    operator: '360集团',
+    tags: ['AI安全', '工业AI'],
+    summary: '全国首个AI安全垂直领域OPC集聚区。',
+    highlights: '园区5号楼4层2000㎡空间为OPC社区专用载体，配套共享办公区、创客会议间、公共服务区等功能区域，为OPC主体提供全场景、一站式的创业孵化硬件支撑。',
+    detail: '以360集团AI安全核心技术为硬核赋能，打造全国首个AI安全垂直领域OPC特色产业集聚区。聚焦AI安全七大细分领域，构建“政策+技术+算力+数据+场景+金融+人才”七位一体的全生态服务体系。',
+    policy: '360智能体公共服务平台、工程师培训课程及认证体系、中小企业安全云；工业AI开放生态平台。政策方面提供免费注册地址及工位、办公空间房租减免、算力补贴。另有360ISC大会、红衣客厅访谈、360投资等专属赋能。',
+    address: '北京市朝阳区酒仙桥路6号中关村（朝阳）工业AI产业园5号楼',
+    contact: '曾晶：13810806764'
+  },
+  {
+    id: 12,
+    name: '北辰商管OPC社区',
+    city: '北京',
+    operator: '北辰商管',
+    tags: ['国企', '会展'],
+    summary: '国企主导的职住一体超级个体孵化器。',
+    highlights: '依托北辰商管亚奥核心片区自有优质载体，统筹办公、公寓、商业及公共配套资源。立足轻量化、灵活化、职住一体的建设思路，盘活存量闲置空间与公共场地。',
+    detail: '是国内首个按照《OPC社区建设与服务评价指南》团体标准打造的国企主导型OPC社区。聚焦人工智能+会展、数据要素、具身智能三大垂直赛道，构建“空间+技术+场景+订单+资本+服务”六位一体的创业生态。',
+    policy: '物业服务涵盖灵活工位租赁、普惠算力支撑、一站式商务代办、政策红利直达、产业订单对接、金融赋能与社群成长。定位为“国企场景连接器”，将国企大场景拆解为OPC可承接的微任务。',
+    address: '北京市朝阳区北辰东路8号院',
+    contact: '陈婕妤：18270846776'
+  },
+  {
+    id: 13,
+    name: '极客部落·AI应用生态园',
+    city: '北京',
+    operator: '极客邦科技',
+    tags: ['AIGC', '青年'],
+    summary: 'AI应用生态+青年友好社区。',
+    highlights: '园区位于望京街10号院北京联络大厦4层，面积约1700㎡，满足创业办公、项目路演、人才交流、技能实训等多元需求。',
+    detail: '以“AI应用生态+青年友好社区+OPC轻量化创业加速器”为核心定位，重点服务数字视听AIGC创作、AI原生应用开发等领域的独立创业者，依托极客邦科技十余年开发者社区生态。',
+    policy: '为入驻创业者提供2年免费工位、普惠算力补贴、场景订单对接等硬核支持。在人才与创业扶持政策解读申报、AI活动落地、创业指导、场景对接等方面持续服务。',
+    address: '北京市朝阳区联络大厦4层',
+    contact: '尹晓铁：15801097796'
+  },
+  {
+    id: 14,
+    name: '首创郎园OPC超新星社区',
+    city: '北京',
+    operator: '首创郎园',
+    tags: ['AIGC视听'],
+    summary: '定向孵化AIGC视听超创个体。',
+    highlights: '入驻首创郎园AIGC超创社群，与国内近百位头部超创、5000余AI创作同道共享同生态。提供5000+㎡产业空间，从共享空间、工位、独立Studio到专属办公一应俱全；同时提供600㎡创新中心展厅、公共活动空间、专业级影视制作棚。',
+    detail: '定向孵化AIGC视听超创（“视听OPC”），即善用AI工具、具备编导/制作/运营复合能力、能独立完成全流程创作的个人或小团队。',
+    policy: '共享空间与独立Studio；常态化举办创作者沙龙、技术培训、工作坊、训练营；定向订单匹配、合作资源、宣传推广、顶级赛事推优。',
+    address: '朝阳区通惠河北路郎家园6号 / 朝阳区东坝乡半截塔路53号',
+    contact: '马进：13810307571'
+  },
+  {
+    id: 15,
+    name: '望京科技·OPC智创社区',
+    city: '北京',
+    operator: '望京科技园',
+    tags: ['对话式AI', '实训'],
+    summary: '开放、平台、共创的AI创新生态。',
+    highlights: '首期3400㎡，配套1500㎡公共空间，设备设施健全，专为AI原生创业者、超级个体、轻量化小微团队打造“一人可创业、全程有扶持”的创新沃土。',
+    detail: '定位为开放（Open）、平台（Platform）、共创（Co-creation）三位一体的AI创新生态共同体，打造区域性的开源生态枢纽，为中小AI企业提供“拎包入住”的研发环境。聚焦对话式AI、AI漫剧、AI+教育、AI+工业等方向。',
+    policy: '六大服务平台：AI通用创新平台、对话式AI赋能平台、OPC人才实训基地、OPC创业加速营、一站式服务平台、全程陪跑顾问。更有望悦国际人才公寓实现职住融合。',
+    address: '望京科技园E座1层、F座2层',
+    contact: '王先生：18519854596；郭先生：15210771453'
+  },
+  {
+    id: 16,
+    name: 'AI Space OPC+AI社区',
+    city: '北京',
+    operator: '望京数字创意园',
+    tags: ['AI应用', '加速器'],
+    summary: 'OPC创业加速器与产业创新实验室。',
+    highlights: '核心创业办公空间位于A座2层，面积1762.57㎡，支持单人公司拎包入驻，共规划约40个工位；智慧共享服务空间位于A座3层，面积1270㎡，集展示、路演、会议、培训、会客厅于一体。',
+    detail: '园区定位为“OPC创业加速器”与“产业创新实验室”，致力于成为朝阳区首个OPC示范基地，服务AI应用工程师、行业解决方案顾问、数据分析师等高技能自由职业者及大厂技术骨干转型者。',
+    policy: '提供“空间+服务+AI能力+场景+生态+测试”六维支撑。链接中国信通院、智谱AI等资源。提供适度免租期、一站式工商注册、算力补贴与Token券，独家具身智能测试验证平台。',
+    address: '北京市朝阳区望京东路1号望京数字创意园1号楼A座',
+    contact: '卢浩：13662056422'
+  },
+  {
+    id: 17,
+    name: '比高东郎AI影视产业园',
+    city: '北京',
+    operator: '比高集团',
+    tags: ['AI影视', 'IP'],
+    summary: '北京首个AI驱动全链条数字影视OPC社区。',
+    highlights: '办公工坊区提供开放式工位与共享会议室；技术体验区打造前沿AI环境与沉浸式场景体验；生活配套区涵盖餐饮、休闲、健身、人才公寓等一站式生活服务。',
+    detail: '由比高集团与东郎文创联合打造，北京首个AI驱动、全链条数字影视OPC社区，首期约50000㎡。聚合周星驰系列IP资源，面向AI创作者、影视内容团队、独立开发者。',
+    policy: '以IP+人才+技术为核心，构建创作—制作—宣发—变现完整闭环。提供免费注册地址、首批1000个工位、房租减免、高端人才安家补贴、专属算力配额等支持。',
+    address: '北京市朝阳区建国门外郎家园10号',
+    contact: '晨阳：18655208885'
+  },
+  {
+    id: 18,
+    name: '锦上·AI OPC创业孵化平台',
+    city: '北京',
+    operator: '锦上',
+    tags: ['孵化', '多智能体'],
+    summary: 'OPC生态运营商与超级个体孵化器。',
+    highlights: '以北京朝阳区仰山公园1号楼为核心载体，构建“核心示范+全国布局”的轻量化办公体系。仰山公园核心办公区地理位置优越、环境宜居，配套食堂、会议室、培训室及智能管理系统。',
+    detail: '平台定位为“OPC生态运营商与超级个体孵化器”，依托“中国创业天使孵化工程”权威品牌，率先提出MAN多智能体网络模式，致力于整合企业家生态资源。',
+    policy: '构建OPC全周期服务体系：创业前免费诊断与培训；创业中免费AI工具与供应链；创业后进阶培训与资源对接。免费提供AI营销智能体、200门商学院课程等权益。',
+    address: '北京朝阳区仰山公园1号楼 锦上',
+    contact: '钱小琳：13911855266'
+  },
+  {
+    id: 19,
+    name: 'OneX AI社区',
+    city: '北京',
+    operator: 'OneX',
+    tags: ['AI创业', '认知培训'],
+    summary: '一个人也可以创造一家了不起的公司。',
+    highlights: '线下空间位于管庄街道，提供开放工位、独立办公区、会议洽谈区、路演分享区、培训教室、投影展示区及社区交流区。',
+    detail: 'OneX以“一个人也可以创造一家了不起的公司”为核心理念，是面向AI时代“一人公司”与AI创业者的线下社区与产业服务平台。帮助个体创业者完成从想法、产品、交付到商业化的完整闭环。',
+    policy: '五类赋能服务：认知与培训服务、产品与技术服务、商业化服务、资源链接服务、展示传播服务。',
+    address: '北京市朝阳区朝阳路28号管庄 · OneX AI创业者空间',
+    contact: '袁伟：13011192672'
   }
 ];
 
@@ -1079,7 +1361,8 @@ module.exports = [
 __modules["models/community.js"] = function (module, exports, require) {
 /**
  * Community.
- * Fields: id, name, city, operator, tags, summary, highlights, detail.
+ * Fields: id, name, city, operator, tags, summary, highlights, detail,
+ * address, policy, contact.
  * Favorite key: community:{id}
  */
 const records = require('../data/communities');
@@ -1097,7 +1380,10 @@ function create(raw) {
     tags: raw.tags ? raw.tags.slice() : [],
     summary: raw.summary || '',
     highlights: raw.highlights || '',
-    detail: raw.detail || ''
+    detail: raw.detail || '',
+    address: raw.address || '',
+    policy: raw.policy || '',
+    contact: raw.contact || ''
   };
 }
 
@@ -1149,10 +1435,21 @@ function toListCard(entity, t, favored) {
 }
 
 function toDetail(entity, t, favored) {
-  const metas = [];
-  if (entity.operator) metas.push({ label: t.operator, value: entity.operator, cert: '', jobBadge: '' });
-  if (entity.highlights) metas.push({ label: t.highlights, value: entity.highlights, cert: '', jobBadge: '' });
+  const address = entity.address || t.address_pending;
+  const policy = entity.policy || t.policy_fallback;
+  const sections = [
+    { key: 'highlights', title: t.section_highlights, body: entity.highlights || '', map: false },
+    { key: 'detail', title: t.section_detail, body: entity.detail || entity.summary || '', map: false },
+    {
+      key: 'location',
+      title: t.section_location,
+      body: joinMeta([labels.cityLabel(entity.city, t), address]),
+      map: true
+    },
+    { key: 'policy', title: t.section_policy, body: policy, map: false }
+  ];
   return {
+    template: 'community',
     kind: 'community',
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
@@ -1160,9 +1457,15 @@ function toDetail(entity, t, favored) {
     cover: covers.forId(entity.id),
     content: entity.detail || entity.summary,
     tags: entity.tags.slice(),
-    metas: metas,
+    metas: [],
+    sections: sections,
+    contact: entity.contact || '',
     showSignup: false,
-    favored: !!favored
+    favored: !!favored,
+    actions: [
+      { id: 'guide', label: t.guide },
+      { id: 'delegate', label: t.delegate }
+    ]
   };
 }
 
@@ -1288,6 +1591,66 @@ module.exports = [
     tags: ['设计'],
     summary: '为澳门OPC空间提供设计优化建议。',
     detail: '现有空间改造方案。'
+  },
+  {
+    id: 9,
+    title: 'IT销售顾问',
+    city: '香港',
+    budget: '15,000-26,000',
+    field: '销售',
+    deadline: '2026-12-31',
+    employer: '哈密科技有限公司',
+    employmentType: 'full',
+    tags: ['销售', 'IT', 'CRM'],
+    summary: '负责建立及维系客户关系，提供IT及CRM系统售后支持。',
+    detail: '职责：负责建立及维系客户关系，掌握客户业务需求，提供金融资讯科技(IT)及客户关系管理(CRM)系统的售后支援、培训及咨询服务；持续跟进客户使用状况。\n资历：专上教育：副学位; 1年经验; 良好粤语; 良好普通话; 良好英语。\n待遇：每月$15,000 - $26,000(视乎经验而定), 星期一至五: 上午9时至下午6时, 每周工作5天。\n申请：电邮 hr@haame.com',
+    email: 'hr@haame.com',
+    phone: ''
+  },
+  {
+    id: 10,
+    title: '联络员/策划员',
+    city: '香港',
+    budget: '18,000-21,000',
+    field: '策划',
+    deadline: '2026-12-31',
+    employer: '明日印刷有限公司',
+    employmentType: 'full',
+    tags: ['联络', '策划'],
+    summary: '建立及维持客户关系，管理重点客户。',
+    detail: '职责：Responsible for building and maintaining strong clients\' relationships, managing key accounts and ensuring clients\' satisfaction (Work at client\'s office)。\n资历：专上教育：文凭/证书; 2年经验; 良好粤语; 良好普通话; 良好英语。\n待遇：每月$18,000 - $21,000, 星期一至五: 上午9时至下午6时, 每周工作5天。\n申请：电邮 info@tomorrowprinting.com',
+    email: 'info@tomorrowprinting.com',
+    phone: ''
+  },
+  {
+    id: 11,
+    title: '解决方案开发员 (C / C++)',
+    city: '香港',
+    budget: '32,000-40,000',
+    field: '开发',
+    deadline: '2026-12-31',
+    employer: 'ELEE CONSULTING LIMITED',
+    employmentType: 'full',
+    tags: ['C++', '开发', 'AFC'],
+    summary: '负责AFC设备软件设计、开发与测试。',
+    detail: '职责：Responsible for software design, development, testing on Automatic Fare Collection (AFC) equipment according to user requirements. Explore and develop software/system architecture design solution。\n资历：专上教育：学士学位; 2年经验; 良好粤语; 良好英语; 懂读写中英文。\n待遇：每月$32,000 - $40,000, 有银行假期, 星期一至五: 上午9时至下午6时, 每周工作5天。\n申请：电邮 akwan1@eleecl.com 或电话 36934802',
+    email: 'akwan1@eleecl.com',
+    phone: '36934802'
+  },
+  {
+    id: 12,
+    title: '软件开发员 (C/C++)',
+    city: '香港',
+    budget: '30,000-40,000',
+    field: '开发',
+    deadline: '2026-12-31',
+    employer: 'ELEE CONSULTING LIMITED',
+    employmentType: 'full',
+    tags: ['C++', '开发', 'MFC'],
+    summary: '设计、开发及测试自动收费系统设备。',
+    detail: '职责：Design, dev. & test Automatic Fare Collection equip per user requirements; Explore and develop software/system architecture design solutions with contractors。\n资历：专上教育：学士学位; 2年经验; 良好粤语; 良好英语; Solid programming experience in C/C++, VC++ and MFC。\n待遇：每月$30,000 - $40,000 (视乎经验而定), 有银行假期及晋升机会。\n申请：电邮 akwan1@eleecl.com 或电话 36934802',
+    email: 'akwan1@eleecl.com',
+    phone: '36934802'
   }
 ];
 
@@ -1296,12 +1659,13 @@ __modules["models/job.js"] = function (module, exports, require) {
 /**
  * Job.
  * Fields: id, title, city, budget, field, deadline, employer, tags, summary, detail,
- * employmentType (part|full), employerCredential (verified|deposit).
+ * employmentType (part|full), employerCredential (verified|deposit), email, phone.
  * Favorite key: job:{id}
  *
  * When a record does not set employmentType, even ids are part-time and odd ids
  * are full-time. Employer credential follows the same even/odd split:
  * even = verified, odd = deposit paid.
+ * The detail company card always shows 已交保证金, matching the demo.
  */
 const records = require('../data/jobs');
 const covers = require('../utils/covers');
@@ -1310,7 +1674,7 @@ const favoriteKey = require('./favorite-key');
 const labels = require('../locale/labels');
 
 function employmentTypeOf(raw) {
-  const value = raw.employmentType || raw.jobType || '';
+  const value = raw.employmentType || raw.jobType || raw.type || '';
   if (value === 'part' || value === '兼职') return 'part';
   if (value === 'full' || value === '全职') return 'full';
   return Number(raw.id) % 2 === 0 ? 'part' : 'full';
@@ -1336,8 +1700,58 @@ function create(raw) {
     summary: raw.summary || '',
     detail: raw.detail || '',
     employmentType: employmentTypeOf(raw),
-    employerCredential: credentialOf(raw)
+    employerCredential: credentialOf(raw),
+    email: raw.email || '',
+    phone: raw.phone || ''
   };
+}
+
+function splitJd(text) {
+  const source = text || '';
+  if (!source.trim()) return [];
+  const lines = source.split(/\n/);
+  const sections = [];
+  const plain = [];
+  function flushPlain() {
+    if (!plain.length) return;
+    const body = plain.join('\n').trim();
+    plain.length = 0;
+    if (body) sections.push({ key: 'body', body: body });
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let key = '';
+    let body = line;
+    if (line.indexOf('职责') >= 0 || line.indexOf('Responsible') >= 0) {
+      key = 'duty';
+      body = line.replace(/职责：|职责:/, '');
+    } else if (line.indexOf('资历') >= 0) {
+      key = 'qual';
+      body = line.replace(/资历：|资历:/, '');
+    } else if (line.indexOf('待遇') >= 0) {
+      key = 'pay';
+      body = line.replace(/待遇：|待遇:/, '');
+    } else if (line.indexOf('申请') >= 0) {
+      key = 'apply';
+      body = line.replace(/申请：|申请:/, '');
+    }
+    if (key) {
+      flushPlain();
+      sections.push({ key: key, body: body });
+    } else if (line.trim()) {
+      plain.push(line);
+    }
+  }
+  flushPlain();
+  return sections.length ? sections : [{ key: 'body', body: source }];
+}
+
+function jdTitle(key, t) {
+  if (key === 'duty') return t.jd_duty;
+  if (key === 'qual') return t.jd_qual;
+  if (key === 'pay') return t.jd_pay;
+  if (key === 'apply') return t.jd_apply;
+  return '';
 }
 
 function list() {
@@ -1364,12 +1778,46 @@ function listByCity(city) {
   return out;
 }
 
+function listForBoard(city) {
+  const all = listByCity(city);
+  all.sort(function (a, b) {
+    const aFull = a.employmentType === 'full' ? 0 : 1;
+    const bFull = b.employmentType === 'full' ? 0 : 1;
+    if (aFull !== bFull) return aFull - bFull;
+    const aHK = a.city === '香港' ? 0 : 1;
+    const bHK = b.city === '香港' ? 0 : 1;
+    if (aHK !== bHK) return aHK - bHK;
+    return Number(a.id) - Number(b.id);
+  });
+  return all;
+}
+
 function favoriteKeyOf(id) {
   return favoriteKey.build('job', id);
 }
 
 function badgeLabel(entity, t) {
   return entity.employmentType === 'part' ? t.part : t.full;
+}
+
+function toFeedCard(entity, t, favored) {
+  return {
+    kind: 'job',
+    id: entity.id,
+    favoriteKey: favoriteKeyOf(entity.id),
+    layout: 'job',
+    title: entity.title,
+    cover: '',
+    meta: joinMeta([entity.budget, entity.deadline ? t.deadline_prefix + entity.deadline : '']),
+    description: entity.employer,
+    extra: '',
+    tags: [],
+    favored: !!favored,
+    jobBadge: entity.employmentType,
+    jobBadgeLabel: badgeLabel(entity, t),
+    chips: [],
+    facts: []
+  };
 }
 
 function toListCard(entity, t, favored) {
@@ -1393,18 +1841,32 @@ function toListCard(entity, t, favored) {
 
 function toDetail(entity, t, favored) {
   const metas = [];
-  if (entity.employer) {
-    metas.push({
-      label: t.employer,
-      value: entity.employer,
-      cert: entity.employerCredential,
-      jobBadge: entity.employmentType
-    });
-  }
   if (entity.deadline) {
     metas.push({ label: t.deadline, value: entity.deadline, cert: '', jobBadge: '' });
   }
+  const parsed = splitJd(entity.detail || entity.summary);
+  const jd = [];
+  for (let i = 0; i < parsed.length; i++) {
+    jd.push({
+      key: parsed[i].key,
+      title: jdTitle(parsed[i].key, t),
+      body: parsed[i].body
+    });
+  }
+  const company = entity.employer
+    ? {
+      initial: entity.employer.charAt(0),
+      name: entity.employer,
+      field: entity.field || t.industry_default,
+      city: entity.city,
+      cityLabel: labels.cityLabel(entity.city, t),
+      employmentType: entity.employmentType,
+      employmentLabel: badgeLabel(entity, t),
+      depositLabel: t.cert_deposit
+    }
+    : null;
   return {
+    template: 'job',
     kind: 'job',
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
@@ -1413,8 +1875,17 @@ function toDetail(entity, t, favored) {
     content: entity.detail || entity.summary,
     tags: entity.tags.slice(),
     metas: metas,
+    company: company,
+    jd: jd,
+    deadline: entity.deadline,
+    email: entity.email,
+    phone: entity.phone,
     showSignup: false,
-    favored: !!favored
+    favored: !!favored,
+    actions: [
+      { id: 'fav', label: favored ? t.saved : t.favorite },
+      { id: 'apply', label: t.apply }
+    ]
   };
 }
 
@@ -1431,7 +1902,9 @@ module.exports = {
   list: list,
   getById: getById,
   listByCity: listByCity,
+  listForBoard: listForBoard,
   favoriteKeyOf: favoriteKeyOf,
+  toFeedCard: toFeedCard,
   toListCard: toListCard,
   toDetail: toDetail,
   toFavoriteRow: toFavoriteRow
@@ -1511,8 +1984,8 @@ module.exports = {
 };
 __modules["models/city.js"] = function (module, exports, require) {
 /** Canonical city keys. Labels live in locale packs; records store these keys. */
-const ALL = ['全部', '广州', '深圳', '珠海', '佛山', '惠州', '东莞', '中山', '江门', '肇庆', '香港', '澳门'];
-const MAIN = ['全部', '广州', '深圳', '东莞', '珠海'];
+const ALL = ['全部', '北京', '广州', '深圳', '珠海', '佛山', '惠州', '东莞', '中山', '江门', '肇庆', '香港', '澳门'];
+const MAIN = ['全部', '北京', '广州', '深圳', '东莞', '珠海'];
 
 function isKnown(city) {
   return ALL.indexOf(city) >= 0;
@@ -1846,11 +2319,12 @@ module.exports = {
 __modules["services/feed-service.js"] = function (module, exports, require) {
 /**
  * Home feed composition.
- * Each entry is a feed item wrapping one news, activity, or promo entity.
+ * Each entry is a feed item wrapping one news, activity, job, or promo entity.
  */
 const feedItem = require('../models/feed-item');
 const news = require('../models/news');
 const activity = require('../models/activity');
+const job = require('../models/job');
 const promo = require('../models/promo');
 const favoriteStore = require('./favorite-store');
 
@@ -1872,6 +2346,11 @@ function homeFeed(filter) {
       return feedItem.wrap('activity', entity);
     });
   }
+  if (filter === 'job') {
+    return job.list().map(function (entity) {
+      return feedItem.wrap('job', entity);
+    });
+  }
   if (filter === 'other') {
     return promo.list().map(function (entity) {
       return feedItem.wrap('promo', entity);
@@ -1879,11 +2358,13 @@ function homeFeed(filter) {
   }
   const newsItems = take(news.list(), MIX_LIMIT);
   const activityItems = take(activity.list(), MIX_LIMIT);
-  const max = Math.max(newsItems.length, activityItems.length);
+  const jobItems = take(job.list(), MIX_LIMIT);
+  const max = Math.max(newsItems.length, activityItems.length, jobItems.length);
   const out = [];
   for (let i = 0; i < max; i++) {
     if (newsItems[i]) out.push(feedItem.wrap('news', newsItems[i]));
     if (activityItems[i]) out.push(feedItem.wrap('activity', activityItems[i]));
+    if (jobItems[i]) out.push(feedItem.wrap('job', jobItems[i]));
   }
   return out;
 }
@@ -1892,6 +2373,7 @@ function present(item, t) {
   const favored = favoriteStore.has(item.favoriteKey);
   if (item.kind === 'news') return news.toFeedCard(item.entity, t, favored);
   if (item.kind === 'activity') return activity.toListCard(item.entity, t, favored);
+  if (item.kind === 'job') return job.toFeedCard(item.entity, t, favored);
   if (item.kind === 'promo') return promo.toCard(item.entity, t, favored);
   return null;
 }
@@ -2033,7 +2515,56 @@ const DICT = {
     filter_all: '全部',
     filter_news: '资讯',
     filter_activity: '活动',
+    filter_job: '工作',
     filter_other: '其他',
+    article_type: '资讯类型：',
+    article_interview: '访谈',
+    article_news: '新闻',
+    article_feature: '特稿',
+    favorite: '收藏',
+    saved: '已收藏',
+    signup_action: '报名',
+    guide: '入驻指南',
+    delegate: '委托申请',
+    apply: '申请',
+    section_highlights: '社区亮点',
+    section_detail: '社区详情',
+    section_location: '社区位置',
+    section_policy: '入驻政策',
+    map: '地图',
+    map_soon: '地图功能即将上线',
+    address_pending: '详细地址待补充',
+    policy_fallback: '提供工位、算力补贴、政策辅导等支持，具体以社区公布为准。',
+    jd_duty: '职责',
+    jd_qual: '资历',
+    jd_pay: '待遇',
+    jd_apply: '申请方式',
+    industry_default: '商用服务业',
+    share_copied: '已复制链接 / 已生成分享卡片',
+    contact_title: '是否通过 Agent 联系该雇主？',
+    contact_agent_check: '默认让agent替我联系',
+    contact_agent: 'agent协助',
+    contact_mail: '发邮件应聘',
+    employer_mail: '雇主邮件地址：',
+    contact_cancel: '已取消通过 Agent 联系',
+    phone_contact: '通过电话联系',
+    guide_title: '入住指南',
+    guide_body: '1. 准备身份证与营业执照（如有）\n2. 填写入驻申请表\n3. 提交后社区运营方审核\n4. 审核通过后签订协议并入住',
+    guide_contact: '联系人',
+    guide_contact_fallback: '张经理 138-0000-0000',
+    delegate_title: '委托申请',
+    delegate_body: '委托我们替您申请入住，需单独付费。',
+    delegate_note: '费用及流程请联系客服了解详情。',
+    sheet_close: '关闭',
+    chat_title: 'Agent 联系',
+    chat_hello: '您好，我是 OPCGBA 助手。已收到您希望联系雇主的请求。',
+    chat_email: '正在协助您通过电邮联系雇主，请稍候。',
+    chat_phone: '正在协助您通过电话联系雇主，请稍候。',
+    chat_user: '好的，请帮我跟进。',
+    chat_follow: '已记录。我们会尽快协助您完成联系，并在有进展时通知您。',
+    chat_reply: '收到，已为您跟进处理。',
+    chat_placeholder: '输入消息...',
+    chat_send: '发送',
     more: '更多',
     collapse: '收起',
     wx_login: '微信登录',
@@ -2115,6 +2646,7 @@ const DICT = {
     city_中山: '中山',
     city_江门: '江门',
     city_肇庆: '肇庆',
+    city_北京: '北京',
     city_香港: '香港',
     city_澳门: '澳门'
   },
@@ -2136,7 +2668,56 @@ const DICT = {
     filter_all: 'All',
     filter_news: 'News',
     filter_activity: 'Events',
+    filter_job: 'Jobs',
     filter_other: 'Other',
+    article_type: 'Type: ',
+    article_interview: 'Interview',
+    article_news: 'News',
+    article_feature: 'Feature',
+    favorite: 'Save',
+    saved: 'Saved',
+    signup_action: 'Sign up',
+    guide: 'Move-in guide',
+    delegate: 'Apply for me',
+    apply: 'Apply',
+    section_highlights: 'Highlights',
+    section_detail: 'Details',
+    section_location: 'Location',
+    section_policy: 'Move-in policy',
+    map: 'Map',
+    map_soon: 'Maps are coming soon',
+    address_pending: 'Address to be added',
+    policy_fallback: 'Workstations, compute subsidies, and policy help. Details follow the community’s own notice.',
+    jd_duty: 'Responsibilities',
+    jd_qual: 'Qualifications',
+    jd_pay: 'Pay',
+    jd_apply: 'How to apply',
+    industry_default: 'Business services',
+    share_copied: 'Link copied / share card ready',
+    contact_title: 'Ask an agent to contact this employer?',
+    contact_agent_check: 'Let an agent contact them for me',
+    contact_agent: 'Agent help',
+    contact_mail: 'Email to apply',
+    employer_mail: 'Employer email: ',
+    contact_cancel: 'Agent contact cancelled',
+    phone_contact: 'Contact by phone',
+    guide_title: 'Move-in guide',
+    guide_body: '1. Prepare an ID and a business license if you have one\n2. Fill in the move-in form\n3. The operator reviews it\n4. Sign and move in after approval',
+    guide_contact: 'Contact',
+    guide_contact_fallback: 'Manager Zhang 138-0000-0000',
+    delegate_title: 'Apply for me',
+    delegate_body: 'We can apply for the space on your behalf. This is a separate paid service.',
+    delegate_note: 'Ask support for the fee and the steps.',
+    sheet_close: 'Close',
+    chat_title: 'Agent contact',
+    chat_hello: 'Hello, I am the OPCGBA assistant. I have your request to contact the employer.',
+    chat_email: 'I am helping you reach the employer by email.',
+    chat_phone: 'I am helping you reach the employer by phone.',
+    chat_user: 'Please follow up.',
+    chat_follow: 'Noted. We will follow up and tell you when there is news.',
+    chat_reply: 'Got it. I am following up.',
+    chat_placeholder: 'Message...',
+    chat_send: 'Send',
     more: 'More',
     collapse: 'Hide',
     wx_login: 'WeChat login',
@@ -2218,6 +2799,7 @@ const DICT = {
     city_中山: 'Zhongshan',
     city_江门: 'Jiangmen',
     city_肇庆: 'Zhaoqing',
+    city_北京: 'Beijing',
     city_香港: 'Hong Kong',
     city_澳门: 'Macao'
   },
@@ -2239,7 +2821,56 @@ const DICT = {
     filter_all: '全部',
     filter_news: '資訊',
     filter_activity: '活動',
+    filter_job: '工作',
     filter_other: '其他',
+    article_type: '資訊類型：',
+    article_interview: '訪談',
+    article_news: '新聞',
+    article_feature: '特稿',
+    favorite: '收藏',
+    saved: '已收藏',
+    signup_action: '報名',
+    guide: '入駐指南',
+    delegate: '委託申請',
+    apply: '申請',
+    section_highlights: '社區亮點',
+    section_detail: '社區詳情',
+    section_location: '社區位置',
+    section_policy: '入駐政策',
+    map: '地圖',
+    map_soon: '地圖功能即將上線',
+    address_pending: '詳細地址待補充',
+    policy_fallback: '提供工位、算力補貼、政策輔導等支持，具體以社區公布為準。',
+    jd_duty: '職責',
+    jd_qual: '資歷',
+    jd_pay: '待遇',
+    jd_apply: '申請方式',
+    industry_default: '商用服務業',
+    share_copied: '已複製連結 / 已生成分享卡片',
+    contact_title: '是否通過 Agent 聯繫該僱主？',
+    contact_agent_check: '預設讓 agent 替我聯繫',
+    contact_agent: 'agent協助',
+    contact_mail: '發電郵應聘',
+    employer_mail: '僱主電郵地址：',
+    contact_cancel: '已取消通過 Agent 聯繫',
+    phone_contact: '通過電話聯繫',
+    guide_title: '入住指南',
+    guide_body: '1. 準備身分證與營業執照（如有）\n2. 填寫入駐申請表\n3. 提交後社區營運方審核\n4. 審核通過後簽訂協議並入住',
+    guide_contact: '聯繫人',
+    guide_contact_fallback: '張經理 138-0000-0000',
+    delegate_title: '委託申請',
+    delegate_body: '委託我們替您申請入住，需單獨付費。',
+    delegate_note: '費用及流程請聯繫客服了解詳情。',
+    sheet_close: '關閉',
+    chat_title: 'Agent 聯繫',
+    chat_hello: '您好，我是 OPCGBA 助手。已收到您希望聯繫僱主的請求。',
+    chat_email: '正在協助您通過電郵聯繫僱主，請稍候。',
+    chat_phone: '正在協助您通過電話聯繫僱主，請稍候。',
+    chat_user: '好的，請幫我跟進。',
+    chat_follow: '已記錄。我們會盡快協助您完成聯繫，並在有進展時通知您。',
+    chat_reply: '收到，已為您跟進處理。',
+    chat_placeholder: '輸入訊息...',
+    chat_send: '發送',
     more: '更多',
     collapse: '收起',
     wx_login: '微信登入',
@@ -2321,6 +2952,7 @@ const DICT = {
     city_中山: '中山',
     city_江门: '江門',
     city_肇庆: '肇慶',
+    city_北京: '北京',
     city_香港: '香港',
     city_澳门: '澳門'
   }
@@ -2416,7 +3048,11 @@ var state = {
   profileForm: null,
   verifyForm: null,
   timer: null,
-  toastTimer: null
+  toastTimer: null,
+  detailView: null,
+  sheet: '',
+  contact: null,
+  chat: null
 };
 
 var MODELS = {
@@ -2453,12 +3089,21 @@ function parseRoute() {
 }
 
 function isRoot(route) {
+  if (state.chat) return false;
   if (route.name === 'home' || route.name === 'mine') return true;
   if ((route.name === 'news' || route.name === 'community') && !route.id) return true;
   return false;
 }
 
+function detailKind(route) {
+  if (state.chat) return '';
+  if (!route.id) return '';
+  if (route.name === 'news' || route.name === 'activity' || route.name === 'community' || route.name === 'job') return route.name;
+  return '';
+}
+
 function titleFor(route, t) {
+  if (state.chat) return t.chat_title;
   if (route.name === 'home') return t.tab_home;
   if (route.name === 'news') return route.id ? t.nav_detail : t.tab_news;
   if (route.name === 'community') return route.id ? t.nav_detail : t.tab_community;
@@ -2505,6 +3150,16 @@ function tagsHtml(tags, colored) {
   return html;
 }
 
+function factsHtml(view) {
+  var facts = view.facts || [];
+  var html = '';
+  for (var i = 0; i < facts.length; i++) {
+    if (!facts[i].value) continue;
+    html += '<div class="fact">' + esc(facts[i].label) + esc(facts[i].value) + '</div>';
+  }
+  return html;
+}
+
 function cardHtml(view) {
   var favClass = view.favored ? 'fav-btn active' : 'fav-btn';
   var heart = '<span class="' + favClass + '" data-action="fav" data-key="' + esc(view.favoriteKey) + '">♥</span>';
@@ -2516,8 +3171,18 @@ function cardHtml(view) {
       + '<img class="row-img" src="' + esc(asset(view.cover)) + '" alt="">'
       + '<div class="row-body"><div class="card-title sm">' + esc(view.title) + '</div>'
       + '<div class="card-desc sm">' + esc(view.description) + '</div>'
+      + factsHtml(view)
       + '<div class="mini-tags">' + chips + '</div></div>'
       + heart + '</div>';
+  }
+  if (view.layout === 'job') {
+    var jobBadge = view.jobBadge
+      ? '<span class="job-type ' + esc(view.jobBadge) + '">' + esc(view.jobBadgeLabel) + '</span>'
+      : '';
+    return '<div class="card card-job" data-action="open" data-kind="' + esc(view.kind) + '" data-id="' + esc(view.id) + '">'
+      + '<div class="card-body"><div class="card-title"><span>' + esc(view.title) + '</span>' + jobBadge + '</div>'
+      + '<div class="card-meta"><span class="meta-text">' + esc(view.description) + '</span>' + heart + '</div>'
+      + '<div class="card-desc">' + esc(view.meta) + '</div></div></div>';
   }
   if (view.layout === 'cover') {
     return '<div class="card" data-action="open" data-kind="' + esc(view.kind) + '" data-id="' + esc(view.id) + '">'
@@ -2557,30 +3222,80 @@ function cityFilter(scope, current, t) {
   return html;
 }
 
-function detailHtml(view, t) {
+function richText(value) {
+  return esc(value).replace(/\n/g, '<br>');
+}
+
+function detailShell(view, body) {
+  return '<div class="detail-page" data-template="' + esc(view.template || view.kind) + '"><img class="detail-img" src="' + esc(asset(view.cover)) + '" alt="">'
+    + '<div class="detail-body"><div class="title-wrap"><span class="fav-btn' + (view.favored ? ' active' : '') + '" data-action="fav" data-key="' + esc(view.favoriteKey) + '">♥</span>'
+    + '<div class="detail-title">' + esc(view.title) + '</div></div>'
+    + body
+    + '</div></div>';
+}
+
+function metaHtml(view) {
   var metas = '';
   var rows = view.metas || [];
   for (var i = 0; i < rows.length; i++) {
-    var row = rows[i];
-    var extra = '';
-    if (row.cert === 'verified') extra += '<span class="cert-tag cert-verified">✓ ' + esc(t.cert_verified) + '</span>';
-    if (row.cert === 'deposit') extra += '<span class="cert-tag cert-deposit">' + esc(t.cert_deposit) + '</span>';
-    if (row.jobBadge === 'part') extra += '<span class="job-type part">' + esc(t.part) + '</span>';
-    if (row.jobBadge === 'full') extra += '<span class="job-type full">' + esc(t.full) + '</span>';
-    metas += '<div class="detail-meta">' + esc(row.label) + esc(row.value) + extra + '</div>';
+    metas += '<div class="detail-meta">' + esc(rows[i].label) + esc(rows[i].value) + '</div>';
   }
-  var signup = view.showSignup
-    ? '<button type="button" class="btn btn-primary" data-action="signup">' + esc(t.signup) + '</button>'
-    : '';
-  return '<div class="detail-page"><img class="detail-img" src="' + esc(asset(view.cover)) + '" alt="">'
-    + '<div class="detail-body"><div class="title-wrap"><span class="fav-btn' + (view.favored ? ' active' : '') + '" data-action="fav" data-key="' + esc(view.favoriteKey) + '">♥</span>'
-    + '<div class="detail-title">' + esc(view.title) + '</div></div>'
-    + metas
-    + tagsHtml(view.tags, true)
-    + '<div class="detail-content">' + esc(view.content) + '</div>'
-    + '<button type="button" class="share-btn" data-action="share" data-title="' + esc(view.title) + '">' + esc(t.share) + '</button>'
-    + signup
-    + '</div></div>';
+  return metas;
+}
+
+function newsDetailHtml(view) {
+  return detailShell(view, metaHtml(view) + '<div class="detail-content">' + richText(view.content) + '</div>');
+}
+
+function activityDetailHtml(view) {
+  return detailShell(view, metaHtml(view) + '<div class="detail-content">' + richText(view.content) + '</div>');
+}
+
+function communityDetailHtml(view, t) {
+  var sections = view.sections || [];
+  var html = tagsHtml(view.tags, true);
+  for (var i = 0; i < sections.length; i++) {
+    var section = sections[i];
+    var map = section.map
+      ? ' <button type="button" class="map-btn" data-action="map">' + esc(t.map) + '</button>'
+      : '';
+    html += '<div class="section-block" data-section="' + esc(section.key) + '"><h3>' + esc(section.title) + '</h3><p>'
+      + richText(section.body) + map + '</p></div>';
+  }
+  return detailShell(view, html);
+}
+
+function jobDetailHtml(view, t) {
+  var html = '';
+  if (view.company) {
+    var badge = '<span class="job-type ' + esc(view.company.employmentType) + '">' + esc(view.company.employmentLabel) + '</span>';
+    html += '<div class="company-card"><div class="company-logo">' + esc(view.company.initial) + '</div>'
+      + '<div class="company-info"><div class="company-name">' + esc(view.company.name) + '</div>'
+      + '<div class="company-meta">' + esc(view.company.field) + ' · ' + esc(view.company.cityLabel)
+      + ' <span class="cert-tag cert-deposit">' + esc(view.company.depositLabel) + '</span></div></div></div>';
+    html += '<div class="detail-meta">' + badge + '</div>';
+  }
+  html += metaHtml(view);
+  html += tagsHtml(view.tags, true);
+  html += '<div class="detail-content">';
+  var jd = view.jd || [];
+  for (var i = 0; i < jd.length; i++) {
+    html += '<div class="jd-block" data-jd="' + esc(jd[i].key) + '">';
+    if (jd[i].title) html += '<strong>' + esc(jd[i].title) + '</strong>';
+    html += richText(jd[i].body) + '</div>';
+  }
+  html += '</div>';
+  if (view.phone) {
+    html += '<button type="button" class="contact-btn" data-action="phone" data-phone="' + esc(view.phone) + '">' + esc(t.phone_contact) + '</button>';
+  }
+  return detailShell(view, html);
+}
+
+function detailHtml(view, t) {
+  if (view.template === 'community') return communityDetailHtml(view, t);
+  if (view.template === 'job') return jobDetailHtml(view, t);
+  if (view.template === 'activity') return activityDetailHtml(view);
+  return newsDetailHtml(view);
 }
 
 function homePage(t) {
@@ -2588,6 +3303,7 @@ function homePage(t) {
     { key: 'all', label: t.filter_all },
     { key: 'news', label: t.filter_news },
     { key: 'activity', label: t.filter_activity },
+    { key: 'job', label: t.filter_job },
     { key: 'other', label: t.filter_other }
   ];
   var cards = feed.homeCards(state.homeFilter, t);
@@ -2625,14 +3341,14 @@ function communityPage(t) {
     + '<button type="button" class="sub-tab' + (state.communityTab === 'jobs' ? ' active' : '') + '" data-action="subtab" data-tab="jobs">' + esc(t.jobs) + '</button>'
     + '</div>';
   if (state.communityTab === 'jobs') {
-    var jobs = job.listByCity(state.jobsCity).slice(0, 8);
+    var jobs = job.listForBoard(state.jobsCity);
     html += cityFilter('jobs', state.jobsCity, t);
     if (!jobs.length) html += emptyHtml(t);
     for (var j = 0; j < jobs.length; j++) {
       html += cardHtml(job.toListCard(jobs[j], t, favoriteStore.has(job.favoriteKeyOf(jobs[j].id))));
     }
   } else {
-    var groups = community.listByCity(state.communityCity).slice(0, 8);
+    var groups = community.listByCity(state.communityCity);
     html += cityFilter('community', state.communityCity, t);
     if (!groups.length) html += emptyHtml(t);
     for (var i = 0; i < groups.length; i++) {
@@ -2815,7 +3531,19 @@ function languagePage(t) {
   return html;
 }
 
+function chatPage(t) {
+  var msgs = state.chat || [];
+  var html = '<div class="chat-page" data-page="agent-chat"><div class="chat-messages">';
+  for (var i = 0; i < msgs.length; i++) {
+    html += '<div class="chat-msg ' + esc(msgs[i].role) + '"><div class="chat-bubble">' + esc(msgs[i].text) + '</div></div>';
+  }
+  html += '</div><div class="chat-input-bar"><input class="chat-input" id="chat-input" placeholder="' + esc(t.chat_placeholder) + '">'
+    + '<button type="button" class="btn chat-send" data-action="send-chat">' + esc(t.chat_send) + '</button></div></div>';
+  return html;
+}
+
 function pageHtml(route, t) {
+  if (state.chat) return chatPage(t);
   if (route.name === 'home') return homePage(t);
   if (route.name === 'news' && !route.id) return newsPage(t);
   if (route.name === 'news') return detailPage('news', route.id, t);
@@ -2853,7 +3581,23 @@ function renderChrome(route, t) {
   document.getElementById('nav-title').textContent = titleFor(route, t);
   document.getElementById('nav-back').hidden = isRoot(route);
   var tabBar = document.getElementById('tab-bar');
-  tabBar.hidden = !isRoot(route);
+  var actionBar = document.getElementById('action-bar');
+  var actions = state.detailView && state.detailView.actions;
+  var showActions = !!(actions && actions.length >= 2 && !state.chat);
+  tabBar.hidden = showActions;
+  if (actionBar) actionBar.hidden = !showActions;
+  if (showActions) {
+    var buttons = [document.getElementById('action-btn-1'), document.getElementById('action-btn-2')];
+    for (var b = 0; b < buttons.length; b++) {
+      var spec = actions[b];
+      buttons[b].textContent = spec.label;
+      buttons[b].setAttribute('data-action', spec.id);
+      if (spec.id === 'fav' && state.detailView.favoriteKey) buttons[b].setAttribute('data-key', state.detailView.favoriteKey);
+      else buttons[b].removeAttribute('data-key');
+      buttons[b].style.background = 'var(--primary)';
+      buttons[b].style.color = '#fff';
+    }
+  }
   var active = activeTab(route);
   var labelsById = { home: t.tab_home, news: t.tab_news, community: t.tab_community, mine: t.tab_mine };
   var tabs = tabBar.querySelectorAll('.tab-item');
@@ -2877,6 +3621,57 @@ function armTimer() {
   }, wait);
 }
 
+function loadDetail(route, t) {
+  var kind = detailKind(route);
+  if (!kind) return null;
+  var model = MODELS[kind];
+  var entity = model.getById(route.id);
+  if (!entity) return null;
+  return model.toDetail(entity, t, favoriteStore.has(model.favoriteKeyOf(entity.id)));
+}
+
+function renderOverlays(t) {
+  var phone = document.getElementById('phone');
+  var old = phone.querySelectorAll('.sheet-overlay, .bottom-sheet, .dialog-overlay');
+  for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+  if (state.contact) {
+    var dialog = document.createElement('div');
+    dialog.className = 'dialog-overlay';
+    dialog.innerHTML = '<div class="dialog-box"><p>' + esc(t.contact_title) + '</p>'
+      + '<div class="checkbox-row"><label><input type="checkbox" id="allow-agent" checked> ' + esc(t.contact_agent_check) + '</label></div>'
+      + '<div class="dialog-actions">'
+      + '<button type="button" class="btn btn-primary" data-action="confirm-contact">' + esc(t.contact_agent) + '</button>'
+      + '<button type="button" class="btn btn-primary" data-action="show-email">' + esc(t.contact_mail) + '</button>'
+      + '</div></div>';
+    phone.appendChild(dialog);
+  }
+  if (state.sheet && state.detailView) {
+    var over = document.createElement('div');
+    over.className = 'sheet-overlay';
+    over.setAttribute('data-action', 'close-sheet');
+    phone.appendChild(over);
+    var sheet = document.createElement('div');
+    sheet.className = 'bottom-sheet';
+    var contact = state.detailView.contact || t.guide_contact_fallback;
+    var body = state.sheet === 'guide'
+      ? '<h3 class="sheet-title">' + esc(t.guide_title) + '</h3><div class="sheet-copy">' + richText(t.guide_body) + '</div><p class="sheet-copy"><strong>' + esc(t.guide_contact) + '</strong><br>' + esc(contact) + '</p>'
+      : '<h3 class="sheet-title">' + esc(t.delegate_title) + '</h3><div class="sheet-copy">' + esc(t.delegate_body) + '</div><p class="sheet-note">' + esc(t.delegate_note) + '</p>';
+    sheet.innerHTML = '<div class="sheet-handle"></div>' + body
+      + '<button type="button" class="btn btn-primary btn-block" data-action="close-sheet">' + esc(t.sheet_close) + '</button>';
+    phone.appendChild(sheet);
+  }
+}
+
+function openChat(type, value, t) {
+  var line = type === 'email' ? t.chat_email : t.chat_phone;
+  state.chat = [
+    { role: 'agent', text: t.chat_hello },
+    { role: 'agent', text: line + ' ' + value },
+    { role: 'user', text: t.chat_user },
+    { role: 'agent', text: t.chat_follow }
+  ];
+}
+
 function render() {
   session.settleVerification();
   var route = parseRoute();
@@ -2892,11 +3687,16 @@ function render() {
   if (key !== state.routeKey) {
     if (state.routeKey === 'profile:' && key !== 'profile:') state.profileForm = null;
     if (state.routeKey === 'verify:' && key !== 'verify:') state.verifyForm = null;
+    state.sheet = '';
+    state.contact = null;
+    state.chat = null;
     state.routeKey = key;
   }
+  state.detailView = state.chat ? null : loadDetail(route, t);
   renderChrome(route, t);
   content.innerHTML = pageHtml(route, t);
   content.scrollTop = scroll;
+  renderOverlays(t);
   armTimer();
 }
 
@@ -2915,10 +3715,23 @@ function onClick(event) {
   var action = el.getAttribute('data-action');
   var t = locale.pack();
   if (action === 'back') {
+    if (state.chat) {
+      state.chat = null;
+      render();
+      return;
+    }
+    if (state.sheet) {
+      state.sheet = '';
+      render();
+      return;
+    }
     history.back();
     return;
   }
   if (action === 'tab') {
+    state.sheet = '';
+    state.contact = null;
+    state.chat = null;
     go('#/' + el.getAttribute('data-tab'));
     return;
   }
@@ -2967,7 +3780,64 @@ function onClick(event) {
     return;
   }
   if (action === 'share') {
-    toast(el.getAttribute('data-title') || t.share);
+    toast(t.share_copied);
+    return;
+  }
+  if (action === 'map') {
+    window.alert(t.map_soon);
+    return;
+  }
+  if (action === 'guide') {
+    state.sheet = 'guide';
+    render();
+    return;
+  }
+  if (action === 'delegate') {
+    state.sheet = 'apply';
+    render();
+    return;
+  }
+  if (action === 'close-sheet') {
+    state.sheet = '';
+    render();
+    return;
+  }
+  if (action === 'apply') {
+    var current = state.detailView || {};
+    var value = current.email || current.phone || 'hr@example.com';
+    state.contact = { type: current.email ? 'email' : 'phone', value: value };
+    render();
+    return;
+  }
+  if (action === 'phone') {
+    state.contact = { type: 'phone', value: el.getAttribute('data-phone') || '' };
+    render();
+    return;
+  }
+  if (action === 'confirm-contact') {
+    var allow = document.getElementById('allow-agent');
+    var pending = state.contact;
+    var checked = !allow || allow.checked;
+    state.contact = null;
+    if (checked && pending) openChat(pending.type, pending.value, t);
+    else toast(t.contact_cancel);
+    render();
+    return;
+  }
+  if (action === 'show-email') {
+    var mail = state.contact ? state.contact.value : '';
+    state.contact = null;
+    toast(t.employer_mail + mail);
+    render();
+    return;
+  }
+  if (action === 'send-chat') {
+    var input = document.getElementById('chat-input');
+    var text = input && input.value.trim();
+    if (!text || !state.chat) return;
+    state.chat.push({ role: 'user', text: text });
+    state.chat.push({ role: 'agent', text: t.chat_reply });
+    render();
     return;
   }
   if (action === 'login') {

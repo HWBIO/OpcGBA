@@ -5,18 +5,55 @@
       <view class="detail-title">{{view.title}}</view>
       <text class="fav {{view.favored ? 'on' : ''}}" catchtap="onFav">♥︎</text>
     </view>
-    <view class="meta" wx:for="{{view.metas}}" wx:for-index="metaIndex" wx:key="metaIndex">
+    <view class="meta" wx:for="{{view.metas}}" wx:key="label">
       <text>{{item.label}}{{item.value}}</text>
-      <text wx:if="{{item.cert === 'verified'}}" class="cert verified">✓ {{certVerifiedText}}</text>
-      <text wx:elif="{{item.cert === 'deposit'}}" class="cert deposit">{{certDepositText}}</text>
-      <text wx:if="{{item.jobBadge === 'part'}}" class="job-type part">{{partText}}</text>
-      <text wx:elif="{{item.jobBadge === 'full'}}" class="job-type full">{{fullText}}</text>
     </view>
-    <view wx:if="{{view.tags.length}}" class="tag-block">
-      <tag-list tags="{{view.tags}}" variant="color" />
-    </view>
-    <view class="detail-content">{{view.content}}</view>
-    <button class="share-btn" open-type="share">{{shareText}}</button>
-    <button wx:if="{{view.showSignup}}" class="signup-btn" bindtap="onSignup">{{signupText}}</button>
+
+    <block wx:if="{{view.template === 'community'}}">
+      <view wx:if="{{view.tags.length}}" class="tag-block">
+        <tag-list tags="{{view.tags}}" variant="color" />
+      </view>
+      <view class="section" wx:for="{{view.sections}}" wx:key="key">
+        <view class="section-title">{{item.title}}</view>
+        <view class="section-body">
+          <text>{{item.body}}</text>
+          <text wx:if="{{item.map}}" class="map-btn" catchtap="onMap">{{copy.map || '地图'}}</text>
+        </view>
+      </view>
+    </block>
+
+    <block wx:elif="{{view.template === 'job'}}">
+      <view class="company" wx:if="{{view.company}}">
+        <view class="logo">{{view.company.initial}}</view>
+        <view class="company-info">
+          <view class="company-name">{{view.company.name}}</view>
+          <view class="company-meta">{{view.company.field}} · {{view.company.cityLabel}} <text class="cert deposit">{{view.company.depositLabel}}</text></view>
+        </view>
+      </view>
+      <view wx:if="{{view.company}}" class="job-line">
+        <text class="job-type {{view.company.employmentType}}">{{view.company.employmentLabel}}</text>
+      </view>
+      <view wx:if="{{view.tags.length}}" class="tag-block">
+        <tag-list tags="{{view.tags}}" variant="color" />
+      </view>
+      <view class="jd" wx:for="{{view.jd}}" wx:key="key">
+        <view wx:if="{{item.title}}" class="jd-title">{{item.title}}</view>
+        <view class="jd-body">{{item.body}}</view>
+      </view>
+      <button wx:if="{{view.phone}}" class="contact-btn" data-id="phone" bindtap="onAction">{{copy.phone_contact || '通过电话联系'}}</button>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{view.tags.length}}" class="tag-block">
+        <tag-list tags="{{view.tags}}" variant="color" />
+      </view>
+      <view class="detail-content">{{view.content}}</view>
+    </block>
+  </view>
+  <view class="action-bar" wx:if="{{view.actions && view.actions.length}}">
+    <block wx:for="{{view.actions}}" wx:key="id">
+      <button wx:if="{{item.id === 'share'}}" class="action-btn" open-type="share">{{item.label}}</button>
+      <button wx:else class="action-btn" data-id="{{item.id}}" bindtap="onAction">{{item.label}}</button>
+    </block>
   </view>
 </view>

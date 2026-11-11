@@ -54,6 +54,14 @@ function isFree(entity) {
   return entity.fee === '免费';
 }
 
+function factsOf(entity, t) {
+  return [
+    { label: t.time, value: entity.time },
+    { label: t.location, value: entity.location },
+    { label: t.fee, value: entity.fee }
+  ];
+}
+
 function toListCard(entity, t, favored) {
   return {
     kind: 'activity',
@@ -72,16 +80,18 @@ function toListCard(entity, t, favored) {
     chips: [
       { key: 'kind', text: t.activity },
       { key: 'city', text: labels.cityLabel(entity.city, t) }
-    ]
+    ],
+    facts: factsOf(entity, t)
   };
 }
 
 function toDetail(entity, t, favored) {
   const metas = [];
+  if (entity.time) metas.push({ label: t.time, value: entity.time, cert: '', jobBadge: '' });
   if (entity.location) metas.push({ label: t.location, value: entity.location, cert: '', jobBadge: '' });
   if (entity.fee) metas.push({ label: t.fee, value: entity.fee, cert: '', jobBadge: '' });
-  if (entity.time) metas.push({ label: t.time, value: entity.time, cert: '', jobBadge: '' });
   return {
+    template: 'activity',
     kind: 'activity',
     id: entity.id,
     favoriteKey: favoriteKeyOf(entity.id),
@@ -90,8 +100,13 @@ function toDetail(entity, t, favored) {
     content: entity.content || entity.summary,
     tags: [],
     metas: metas,
+    facts: factsOf(entity, t),
     showSignup: isFree(entity),
-    favored: !!favored
+    favored: !!favored,
+    actions: [
+      { id: 'fav', label: favored ? t.saved : t.favorite },
+      { id: 'signup', label: t.signup_action }
+    ]
   };
 }
 

@@ -1,10 +1,11 @@
 /**
  * Home feed composition.
- * Each entry is a feed item wrapping one news, activity, or promo entity.
+ * Each entry is a feed item wrapping one news, activity, job, or promo entity.
  */
 const feedItem = require('../models/feed-item');
 const news = require('../models/news');
 const activity = require('../models/activity');
+const job = require('../models/job');
 const promo = require('../models/promo');
 const favoriteStore = require('./favorite-store');
 
@@ -26,6 +27,11 @@ function homeFeed(filter) {
       return feedItem.wrap('activity', entity);
     });
   }
+  if (filter === 'job') {
+    return job.list().map(function (entity) {
+      return feedItem.wrap('job', entity);
+    });
+  }
   if (filter === 'other') {
     return promo.list().map(function (entity) {
       return feedItem.wrap('promo', entity);
@@ -33,11 +39,13 @@ function homeFeed(filter) {
   }
   const newsItems = take(news.list(), MIX_LIMIT);
   const activityItems = take(activity.list(), MIX_LIMIT);
-  const max = Math.max(newsItems.length, activityItems.length);
+  const jobItems = take(job.list(), MIX_LIMIT);
+  const max = Math.max(newsItems.length, activityItems.length, jobItems.length);
   const out = [];
   for (let i = 0; i < max; i++) {
     if (newsItems[i]) out.push(feedItem.wrap('news', newsItems[i]));
     if (activityItems[i]) out.push(feedItem.wrap('activity', activityItems[i]));
+    if (jobItems[i]) out.push(feedItem.wrap('job', jobItems[i]));
   }
   return out;
 }
@@ -46,6 +54,7 @@ function present(item, t) {
   const favored = favoriteStore.has(item.favoriteKey);
   if (item.kind === 'news') return news.toFeedCard(item.entity, t, favored);
   if (item.kind === 'activity') return activity.toListCard(item.entity, t, favored);
+  if (item.kind === 'job') return job.toFeedCard(item.entity, t, favored);
   if (item.kind === 'promo') return promo.toCard(item.entity, t, favored);
   return null;
 }

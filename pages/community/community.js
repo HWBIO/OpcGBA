@@ -31,8 +31,8 @@ Page({
   },
   paint(t) {
     this.setData({
-      communityCards: cardsFor(community.listByCity(this.data.communityCity).slice(0, 8), community, t),
-      jobCards: cardsFor(job.listByCity(this.data.jobsCity).slice(0, 8), job, t)
+      communityCards: cardsFor(community.listByCity(this.data.communityCity), community, t),
+      jobCards: cardsFor(job.listForBoard(this.data.jobsCity), job, t)
     });
   },
   onTab(e) {
