@@ -9,6 +9,10 @@
       {
         "type": "file",
         "value": "README.md"
+      },
+      {
+        "type": "suffix",
+        "value": ".mp4"
       }
     ],
     "include": []

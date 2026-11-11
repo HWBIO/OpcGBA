@@ -75,10 +75,29 @@
 }
 
 .detail-content {
+  display: block;
   margin-top: 12rpx;
   font-size: 28rpx;
   line-height: 1.8;
   color: #444;
+  white-space: pre-wrap;
+}
+
+.detail-video {
+  width: 100%;
+  margin: 16rpx 0 8rpx;
+  border-radius: 16rpx;
+}
+
+.figures { margin-top: 24rpx; }
+.figure { margin-bottom: 24rpx; }
+.figure-img { width: 100%; border-radius: 16rpx; display: block; }
+.caption {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #888;
 }
 
 .share-btn {

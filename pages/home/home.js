@@ -26,6 +26,8 @@ Page({
       filters: [
         { key: 'all', label: t.filter_all },
         { key: 'news', label: t.filter_news },
+        { key: 'interview', label: t.filter_interview },
+        { key: 'feature', label: t.filter_feature },
         { key: 'activity', label: t.filter_activity },
         { key: 'job', label: t.filter_job },
         { key: 'other', label: t.filter_other }

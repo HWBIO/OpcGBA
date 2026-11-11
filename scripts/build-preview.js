@@ -104,12 +104,16 @@ function assertModels() {
   var i18n = require('../locale/i18n');
   var zh = i18n.pack('zh-CN');
   var listedNews = news.list();
-  if (listedNews.length !== covers.pool.length) {
+  var demoNews = [];
+  for (var n = 0; n < listedNews.length; n++) {
+    if (covers.pool.indexOf(listedNews[n].img) >= 0) demoNews.push(listedNews[n]);
+  }
+  if (demoNews.length !== covers.pool.length) {
     throw new Error('News count should match the demo photo pool');
   }
-  for (var n = 0; n < listedNews.length; n++) {
-    if (listedNews[n].img !== covers.pool[n]) {
-      throw new Error('News ' + listedNews[n].id + ' is not the ordered demo photo');
+  for (var d = 0; d < demoNews.length; d++) {
+    if (demoNews[d].img !== covers.pool[d]) {
+      throw new Error('News ' + demoNews[d].id + ' is not the ordered demo photo');
     }
   }
   if (covers.banner !== '/assets/images/banner-home.jpg') {
@@ -135,7 +139,8 @@ function assertModels() {
   if (!typeCount['访谈'] || !typeCount['新闻'] || !typeCount['特稿']) {
     throw new Error('Each news article type must appear in the demo');
   }
-  var feedCard = news.toFeedCard(listedNews[0], zh, false);
+  var featureNews = news.getById(1);
+  var feedCard = news.toFeedCard(featureNews, zh, false);
   if (feedCard.layout !== 'cover' || feedCard.meta.indexOf('来源：') < 0 || feedCard.meta.indexOf('特稿') < 0 || feedCard.tags.length) {
     throw new Error('Home news card must show source and article type as text');
   }
@@ -174,13 +179,121 @@ function assertModels() {
   if (job.getById(11).phone !== '36934802' || job.getById(12).employmentType !== 'full') {
     throw new Error('Job 11-12 contact or employment type is wrong');
   }
-  var savedNews = news.toDetail(listedNews[2], zh, true);
+  var savedNews = news.toDetail(news.getById(3), zh, true);
   if (savedNews.actions[0].label !== '已收藏' || savedNews.actions[1].label !== '分享' || savedNews.favoriteKey !== 'news:3') {
     throw new Error('News detail actions or favorite key are wrong');
   }
   var eventDetail = activity.toDetail(activity.getById(101), zh, false);
   if (eventDetail.favoriteKey !== 'activity:101' || eventDetail.actions[1].label !== '报名') {
     throw new Error('Activity detail must keep activity favorite keys and a signup action');
+  }
+  var city = require('../models/city');
+  if (city.ALL.indexOf('北京') < 0 || city.MAIN.indexOf('北京') < 0) {
+    throw new Error('北京 is missing from the city filter');
+  }
+  var shanghaiNews = news.getById(9);
+  if (!shanghaiNews || news.list()[1].id !== 9 || shanghaiNews.articleType !== '新闻' || shanghaiNews.source !== 'OPC同行社' || shanghaiNews.city !== '北京') {
+    throw new Error('Beijing news record is missing or no longer second');
+  }
+  if (shanghaiNews.img !== '/assets/images/event-shanghai-community-live.jpg' || shanghaiNews.img.indexOf('http') === 0) {
+    throw new Error('Beijing news cover is not the local event banner');
+  }
+  if (shanghaiNews.title !== 'OPC同行社北京站·让社区活起来' || shanghaiNews.content.indexOf('上海') >= 0) {
+    throw new Error('Beijing news still mentions 上海');
+  }
+  if (shanghaiNews.tags && shanghaiNews.tags.length) throw new Error('articleType must not be stored as a news tag');
+  var shanghaiNewsCard = news.toListCard(shanghaiNews, zh, false);
+  if (shanghaiNewsCard.meta.indexOf('来源：OPC同行社') < 0 || shanghaiNewsCard.meta.indexOf('资讯类型：新闻') < 0 || shanghaiNewsCard.cover !== shanghaiNews.img) {
+    throw new Error('Shanghai news card must show source, 新闻, and the local banner');
+  }
+  if (shanghaiNews.content.indexOf('2026年11月20日（周五）14:00-17:00') < 0 || shanghaiNews.content.indexOf('主题：让社区活起来') < 0) {
+    throw new Error('Shanghai news body is missing the poster wording');
+  }
+  var shanghaiNewsDetail = news.toDetail(shanghaiNews, zh, false);
+  if (shanghaiNewsDetail.favoriteKey !== 'news:9' || shanghaiNewsDetail.actions[0].label !== '收藏' || shanghaiNewsDetail.actions[1].label !== '分享') {
+    throw new Error('Shanghai news detail actions or favorite key are wrong');
+  }
+  var shanghaiActivity = activity.getById(109);
+  if (!shanghaiActivity || activity.list()[0].id !== 109 || shanghaiActivity.city !== '北京' || shanghaiActivity.fee !== '免费') {
+    throw new Error('Beijing activity record is missing or not first');
+  }
+  if (shanghaiActivity.time !== '2026-11-20 周五 · 14:00-17:00' || shanghaiActivity.location !== '北京市朝阳区' || shanghaiActivity.title.indexOf('上海') >= 0 || shanghaiActivity.location.indexOf('上海') >= 0 || shanghaiActivity.content.indexOf('上海') >= 0) {
+    throw new Error('Beijing activity time, location, or leftover 上海 text is wrong');
+  }
+  if (shanghaiActivity.img !== shanghaiNews.img) throw new Error('Shanghai activity is not using the news banner');
+  var shanghaiActCard = activity.toListCard(shanghaiActivity, zh, false);
+  var shanghaiFacts = (shanghaiActCard.facts || []).map(function (fact) { return fact.label + fact.value; }).join('\n');
+  if (shanghaiActCard.layout !== 'horizontal' || shanghaiActCard.cover !== shanghaiActivity.img || shanghaiFacts.indexOf('时间：2026-11-20 周五 · 14:00-17:00') < 0 || shanghaiFacts.indexOf('地点：北京市朝阳区') < 0 || shanghaiFacts.indexOf('费用：免费') < 0) {
+    throw new Error('Beijing activity card is missing time, location, fee, or banner');
+  }
+  var shanghaiDetail = activity.toDetail(shanghaiActivity, zh, false);
+  if (shanghaiDetail.template !== 'activity' || shanghaiDetail.favoriteKey !== 'activity:109' || shanghaiDetail.actions[0].label !== '收藏' || shanghaiDetail.actions[1].label !== '报名' || shanghaiDetail.cover !== shanghaiActivity.img) {
+    throw new Error('Shanghai activity detail actions or image are wrong');
+  }
+  if (shanghaiDetail.content.indexOf('主题：让社区活起来') < 0 || shanghaiDetail.content.indexOf('· 如何让项目、资源与需求在社区中流动？') < 0) {
+    throw new Error('Shanghai activity intro is missing');
+  }
+  if (shanghaiDetail.tags.join(' · ') !== '即将开始 · 北京 · 沙龙') {
+    throw new Error('Beijing activity status tags are wrong');
+  }
+  var activityFeed = feed.homeFeed('activity');
+  var newsFeed = feed.homeFeed('news');
+  if (!activityFeed[0] || activityFeed[0].kind !== 'activity' || activityFeed[0].entity.id !== 109) {
+    throw new Error('Home activity filter does not lead with the Shanghai event');
+  }
+  if (!newsFeed[0] || newsFeed[0].kind !== 'news' || newsFeed[0].entity.id !== 10) {
+    throw new Error('Home news filter does not lead with the interview');
+  }
+  if (!newsFeed[1] || newsFeed[1].entity.id !== 9) {
+    throw new Error('Beijing announcement is no longer in the home news feed');
+  }
+  var interview = news.getById(10);
+  if (!interview || news.list()[0].id !== 10 || interview.articleType !== '访谈' || interview.source !== '东方网' || interview.date !== '2024-03-15') {
+    throw new Error('Interview record is missing or not first');
+  }
+  if (interview.img !== '/assets/images/article-img-2.jpg') {
+    throw new Error('Interview cover must be Liang Wenjie with the trophy');
+  }
+  if (!interview.video || interview.video.src !== '/assets/video/interview-liang-wenjie-web.mp4' || interview.video.poster !== '/assets/images/interview-poster.jpg') {
+    throw new Error('Interview video is not the local mp4');
+  }
+  if (interview.video.src.indexOf('http') >= 0 || interview.img.indexOf('http') >= 0) {
+    throw new Error('Interview media must stay on local assets');
+  }
+  var interviewDetail = news.toDetail(interview, zh, false);
+  if (interviewDetail.hideCover !== true || interviewDetail.favoriteKey !== 'news:10' || interviewDetail.actions[0].label !== '收藏' || interviewDetail.actions[1].label !== '分享') {
+    throw new Error('Interview detail must hide the hero cover and keep 收藏 / 分享');
+  }
+  if (!interviewDetail.figures || interviewDetail.figures.length !== 3 || interviewDetail.figures[1].src !== interview.img) {
+    throw new Error('Interview figures are missing or out of order');
+  }
+  if (interviewDetail.figures[0].caption.indexOf('国际湾区高校联盟') < 0 || interviewDetail.figures[2].caption.indexOf('奖项正面认证了文杰') < 0) {
+    throw new Error('Interview photo captions do not match the article');
+  }
+  if (interviewDetail.content.indexOf('梁文杰（Wade )') < 0 || interviewDetail.content.indexOf('青年兴, 则国家兴') < 0) {
+    throw new Error('Interview body is missing the article wording');
+  }
+  var interviewCard = news.toListCard(interview, zh, false);
+  if (interviewCard.cover !== '/assets/images/article-img-2.jpg' || interviewCard.meta.indexOf('来源：东方网') < 0 || interviewCard.meta.indexOf('资讯类型：访谈') < 0 || interviewCard.tags.length) {
+    throw new Error('Interview card must use the portrait and show source plus 访谈');
+  }
+  var interviewFeed = feed.homeFeed('interview');
+  if (!interviewFeed.length || interviewFeed[0].entity.id !== 10) {
+    throw new Error('Home 访谈 filter does not lead with this interview');
+  }
+  for (var iv = 0; iv < interviewFeed.length; iv++) {
+    if (interviewFeed[iv].entity.articleType !== '访谈') throw new Error('访谈 filter included a non-interview');
+  }
+  var featureFeed = feed.homeFeed('feature');
+  if (!featureFeed.length) throw new Error('特稿 filter is empty');
+  for (var ft = 0; ft < featureFeed.length; ft++) {
+    if (featureFeed[ft].entity.articleType !== '特稿') throw new Error('特稿 filter included another article type');
+  }
+  if (news.listByCity('广州').length < 2 || news.listByCity('北京')[0].id !== 9 || news.listByCity('香港')[0].id !== 10 || news.listByCity('上海').length) {
+    throw new Error('City filter broke existing news or missed 北京 / 香港');
+  }
+  if (!activity.listByCity('北京').length || activity.listByCity('北京')[0].id !== 109) {
+    throw new Error('北京 activity filter missed the salon');
   }
 }
 
@@ -202,6 +315,8 @@ function copyPreviewAssets() {
   fs.rmSync(dest, { recursive: true, force: true });
   copyTree(path.join(root, 'assets', 'images'), path.join(dest, 'images'));
   copyTree(path.join(root, 'assets', 'tab'), path.join(dest, 'tab'));
+  var videoDir = path.join(root, 'assets', 'video');
+  if (fs.existsSync(videoDir)) copyTree(videoDir, path.join(dest, 'video'));
   [
     'images/banner-home.jpg',
     'images/picsum-1015.jpg',
@@ -212,6 +327,12 @@ function copyPreviewAssets() {
     'images/picsum-1021.jpg',
     'images/picsum-1022.jpg',
     'images/picsum-1023.jpg',
+    'images/event-shanghai-community-live.jpg',
+    'images/article-img-1.jpg',
+    'images/article-img-2.jpg',
+    'images/article-img-3.jpg',
+    'images/interview-poster.jpg',
+    'video/interview-liang-wenjie-web.mp4',
     'tab/home.png',
     'tab/home-active.png'
   ].forEach(function (rel) {
@@ -307,7 +428,7 @@ function main() {
     '</html>',
     ''
   ].join('\n');
-  if (/src="https?:|href="https?:|\.\.\/assets\/|picsum\.photos|meetup\.com|placeholders\/|join\.jpg|\/p[1-8]\.jpg/i.test(html)) {
+  if (/src="https?:|href="https?:|\.\.\/assets\/|picsum\.photos|meetup\.com|placeholders\/|join\.jpg|\/p[1-8]\.jpg|chinadaily|facebook\.com|fbcdn/i.test(html)) {
     throw new Error('Preview HTML should stay inside preview/ and off the network');
   }
   fs.mkdirSync(path.dirname(outFile), { recursive: true });

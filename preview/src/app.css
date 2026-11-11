@@ -118,7 +118,7 @@ button { border: none; background: none; cursor: pointer; }
 .banner {
   height: 160px;
   border-radius: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 0;
   position: relative;
   overflow: hidden;
 }
@@ -148,6 +148,15 @@ button { border: none; background: none; cursor: pointer; }
 .banner-sub { font-size: 13px; font-weight: 400; margin-top: 4px; }
 .filter-wrap { margin-bottom: 12px; }
 .filter-row, .city-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.home-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
 .city-grid { margin-top: 8px; padding: 8px; background: white; border-radius: 12px; }
 .filter-btn, .more-btn {
   padding: 6px 12px;
@@ -227,7 +236,12 @@ button { border: none; background: none; cursor: pointer; }
 .title-wrap { position: relative; }
 .title-wrap .fav-btn { position: absolute; right: 0; top: 0; font-size: 20px; }
 .detail-meta { font-size: 13px; color: var(--text-light); margin-bottom: 8px; line-height: 1.6; }
-.detail-content { font-size: 14px; line-height: 1.8; color: #444; margin-top: 8px; }
+.detail-content { display: block; font-size: 14px; line-height: 1.8; color: #444; margin-top: 8px; white-space: pre-wrap; }
+.detail-video { width: 100%; display: block; background: #000; margin: 8px 0 12px; border-radius: 8px; }
+.detail-figures { margin-top: 16px; }
+.detail-figure { margin: 0 0 14px; }
+.detail-figure img { width: 100%; display: block; border-radius: 8px; }
+.detail-figure figcaption { margin-top: 6px; font-size: 12px; line-height: 1.5; color: #888; }
 .share-btn {
   background: #f5f5f5;
   border: none;

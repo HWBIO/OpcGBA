@@ -1,5 +1,5 @@
 <view class="detail" wx:if="{{view}}">
-  <image class="detail-img" src="{{view.cover}}" mode="aspectFill" />
+  <image wx:if="{{!view.hideCover}}" class="detail-img" src="{{view.cover}}" mode="aspectFill" />
   <view class="detail-body">
     <view class="title-row">
       <view class="detail-title">{{view.title}}</view>
@@ -47,7 +47,23 @@
       <view wx:if="{{view.tags.length}}" class="tag-block">
         <tag-list tags="{{view.tags}}" variant="color" />
       </view>
-      <view class="detail-content">{{view.content}}</view>
+      <video
+        wx:if="{{view.video && view.video.src}}"
+        class="detail-video"
+        src="{{view.video.src}}"
+        poster="{{view.video.poster}}"
+        controls
+        show-center-play-btn
+        object-fit="contain"
+        enable-play-gesture
+      />
+      <text class="detail-content">{{view.content}}</text>
+      <view wx:if="{{view.figures && view.figures.length}}" class="figures">
+        <view wx:for="{{view.figures}}" wx:key="src" class="figure">
+          <image class="figure-img" src="{{item.src}}" mode="widthFix" />
+          <text class="caption">{{item.caption}}</text>
+        </view>
+      </view>
     </block>
   </view>
   <view class="action-bar" wx:if="{{view.actions && view.actions.length}}">

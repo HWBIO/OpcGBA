@@ -27,7 +27,17 @@ button::after {
   height: 320rpx;
   border-radius: 24rpx;
   overflow: hidden;
-  margin-bottom: 32rpx;
+  margin-bottom: 0;
+}
+
+.home-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16rpx;
+  margin: 0;
+  padding-top: 32rpx;
+  padding-bottom: 32rpx;
 }
 
 .banner-photo {
