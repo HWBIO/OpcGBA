@@ -203,7 +203,8 @@ function richText(value) {
 }
 
 function detailShell(view, body) {
-  return '<div class="detail-page" data-template="' + esc(view.template || view.kind) + '"><img class="detail-img" src="' + esc(asset(view.cover)) + '" alt="">'
+  var cover = view.hideCover ? '' : '<img class="detail-img" src="' + esc(asset(view.cover)) + '" alt="">';
+  return '<div class="detail-page" data-template="' + esc(view.template || view.kind) + '">' + cover
     + '<div class="detail-body"><div class="title-wrap"><span class="fav-btn' + (view.favored ? ' active' : '') + '" data-action="fav" data-key="' + esc(view.favoriteKey) + '">♥</span>'
     + '<div class="detail-title">' + esc(view.title) + '</div></div>'
     + body
@@ -219,8 +220,24 @@ function metaHtml(view) {
   return metas;
 }
 
+function videoHtml(view) {
+  if (!view.video || !view.video.src) return '';
+  var poster = view.video.poster ? ' poster="' + esc(asset(view.video.poster)) + '"' : '';
+  return '<video class="detail-video" controls playsinline webkit-playsinline preload="metadata" src="' + esc(asset(view.video.src)) + '"' + poster + '></video>';
+}
+
+function figuresHtml(view) {
+  var figs = view.figures || [];
+  if (!figs.length) return '';
+  var html = '<div class="detail-figures">';
+  for (var i = 0; i < figs.length; i++) {
+    html += '<figure class="detail-figure"><img src="' + esc(asset(figs[i].src)) + '" alt=""><figcaption>' + esc(figs[i].caption) + '</figcaption></figure>';
+  }
+  return html + '</div>';
+}
+
 function newsDetailHtml(view) {
-  return detailShell(view, metaHtml(view) + '<div class="detail-content">' + richText(view.content) + '</div>');
+  return detailShell(view, metaHtml(view) + videoHtml(view) + '<div class="detail-content">' + richText(view.content) + '</div>' + figuresHtml(view));
 }
 
 function activityDetailHtml(view) {
@@ -278,6 +295,8 @@ function homePage(t) {
   var filters = [
     { key: 'all', label: t.filter_all },
     { key: 'news', label: t.filter_news },
+    { key: 'interview', label: t.filter_interview },
+    { key: 'feature', label: t.filter_feature },
     { key: 'activity', label: t.filter_activity },
     { key: 'job', label: t.filter_job },
     { key: 'other', label: t.filter_other }
@@ -288,7 +307,7 @@ function homePage(t) {
     + '<div class="banner-shade"></div>'
     + '<div class="banner-text"><div class="banner-title">'
     + esc(t.banner_title) + '</div><div class="banner-sub">' + esc(t.banner_sub) + '</div></div></div>';
-  html += '<div class="filter-row">';
+  html += '<div class="home-filters">';
   for (var i = 0; i < filters.length; i++) {
     var item = filters[i];
     html += '<button type="button" class="filter-btn' + (state.homeFilter === item.key ? ' active' : '') + '" data-action="home-filter" data-filter="' + item.key + '">' + esc(item.label) + '</button>';
@@ -301,7 +320,7 @@ function homePage(t) {
 }
 
 function newsPage(t) {
-  var records = news.listByCity(state.newsCity).slice(0, 9);
+  var records = news.listByCity(state.newsCity).slice(0, 10);
   var html = '<div class="page" data-page="news">' + cityFilter('news', state.newsCity, t);
   if (!records.length) html += emptyHtml(t);
   for (var i = 0; i < records.length; i++) {

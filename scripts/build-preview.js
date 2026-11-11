@@ -192,8 +192,8 @@ function assertModels() {
     throw new Error('上海 is missing from the city filter');
   }
   var shanghaiNews = news.getById(9);
-  if (!shanghaiNews || news.list()[0].id !== 9 || shanghaiNews.articleType !== '新闻' || shanghaiNews.source !== 'OPC同行社') {
-    throw new Error('Shanghai news record is missing or not first');
+  if (!shanghaiNews || news.list()[1].id !== 9 || shanghaiNews.articleType !== '新闻' || shanghaiNews.source !== 'OPC同行社') {
+    throw new Error('Shanghai news record is missing or no longer second');
   }
   if (shanghaiNews.img !== '/assets/images/event-shanghai-community-live.jpg' || shanghaiNews.img.indexOf('http') === 0) {
     throw new Error('Shanghai news cover is not the local event banner');
@@ -238,11 +238,56 @@ function assertModels() {
   if (!activityFeed[0] || activityFeed[0].kind !== 'activity' || activityFeed[0].entity.id !== 109) {
     throw new Error('Home activity filter does not lead with the Shanghai event');
   }
-  if (!newsFeed[0] || newsFeed[0].kind !== 'news' || newsFeed[0].entity.id !== 9) {
-    throw new Error('Home news filter does not lead with the Shanghai announcement');
+  if (!newsFeed[0] || newsFeed[0].kind !== 'news' || newsFeed[0].entity.id !== 10) {
+    throw new Error('Home news filter does not lead with the interview');
   }
-  if (news.listByCity('广州').length < 2 || news.listByCity('上海')[0].id !== 9) {
-    throw new Error('City filter broke existing news or missed 上海');
+  if (!newsFeed[1] || newsFeed[1].entity.id !== 9) {
+    throw new Error('Shanghai announcement is no longer in the home news feed');
+  }
+  var interview = news.getById(10);
+  if (!interview || news.list()[0].id !== 10 || interview.articleType !== '访谈' || interview.source !== '东方网' || interview.date !== '2024-03-15') {
+    throw new Error('Interview record is missing or not first');
+  }
+  if (interview.img !== '/assets/images/article-img-2.jpg') {
+    throw new Error('Interview cover must be Liang Wenjie with the trophy');
+  }
+  if (!interview.video || interview.video.src !== '/assets/video/interview-liang-wenjie-web.mp4' || interview.video.poster !== '/assets/images/interview-poster.jpg') {
+    throw new Error('Interview video is not the local mp4');
+  }
+  if (interview.video.src.indexOf('http') >= 0 || interview.img.indexOf('http') >= 0) {
+    throw new Error('Interview media must stay on local assets');
+  }
+  var interviewDetail = news.toDetail(interview, zh, false);
+  if (interviewDetail.hideCover !== true || interviewDetail.favoriteKey !== 'news:10' || interviewDetail.actions[0].label !== '收藏' || interviewDetail.actions[1].label !== '分享') {
+    throw new Error('Interview detail must hide the hero cover and keep 收藏 / 分享');
+  }
+  if (!interviewDetail.figures || interviewDetail.figures.length !== 3 || interviewDetail.figures[1].src !== interview.img) {
+    throw new Error('Interview figures are missing or out of order');
+  }
+  if (interviewDetail.figures[0].caption.indexOf('国际湾区高校联盟') < 0 || interviewDetail.figures[2].caption.indexOf('奖项正面认证了文杰') < 0) {
+    throw new Error('Interview photo captions do not match the article');
+  }
+  if (interviewDetail.content.indexOf('梁文杰（Wade )') < 0 || interviewDetail.content.indexOf('青年兴, 则国家兴') < 0) {
+    throw new Error('Interview body is missing the article wording');
+  }
+  var interviewCard = news.toListCard(interview, zh, false);
+  if (interviewCard.cover !== '/assets/images/article-img-2.jpg' || interviewCard.meta.indexOf('来源：东方网') < 0 || interviewCard.meta.indexOf('资讯类型：访谈') < 0 || interviewCard.tags.length) {
+    throw new Error('Interview card must use the portrait and show source plus 访谈');
+  }
+  var interviewFeed = feed.homeFeed('interview');
+  if (!interviewFeed.length || interviewFeed[0].entity.id !== 10) {
+    throw new Error('Home 访谈 filter does not lead with this interview');
+  }
+  for (var iv = 0; iv < interviewFeed.length; iv++) {
+    if (interviewFeed[iv].entity.articleType !== '访谈') throw new Error('访谈 filter included a non-interview');
+  }
+  var featureFeed = feed.homeFeed('feature');
+  if (!featureFeed.length) throw new Error('特稿 filter is empty');
+  for (var ft = 0; ft < featureFeed.length; ft++) {
+    if (featureFeed[ft].entity.articleType !== '特稿') throw new Error('特稿 filter included another article type');
+  }
+  if (news.listByCity('广州').length < 2 || news.listByCity('上海')[0].id !== 9 || news.listByCity('香港')[0].id !== 10) {
+    throw new Error('City filter broke existing news or missed 上海 / 香港');
   }
 }
 
@@ -264,6 +309,8 @@ function copyPreviewAssets() {
   fs.rmSync(dest, { recursive: true, force: true });
   copyTree(path.join(root, 'assets', 'images'), path.join(dest, 'images'));
   copyTree(path.join(root, 'assets', 'tab'), path.join(dest, 'tab'));
+  var videoDir = path.join(root, 'assets', 'video');
+  if (fs.existsSync(videoDir)) copyTree(videoDir, path.join(dest, 'video'));
   [
     'images/banner-home.jpg',
     'images/picsum-1015.jpg',
@@ -275,6 +322,11 @@ function copyPreviewAssets() {
     'images/picsum-1022.jpg',
     'images/picsum-1023.jpg',
     'images/event-shanghai-community-live.jpg',
+    'images/article-img-1.jpg',
+    'images/article-img-2.jpg',
+    'images/article-img-3.jpg',
+    'images/interview-poster.jpg',
+    'video/interview-liang-wenjie-web.mp4',
     'tab/home.png',
     'tab/home-active.png'
   ].forEach(function (rel) {
@@ -370,7 +422,7 @@ function main() {
     '</html>',
     ''
   ].join('\n');
-  if (/src="https?:|href="https?:|\.\.\/assets\/|picsum\.photos|meetup\.com|placeholders\/|join\.jpg|\/p[1-8]\.jpg/i.test(html)) {
+  if (/src="https?:|href="https?:|\.\.\/assets\/|picsum\.photos|meetup\.com|placeholders\/|join\.jpg|\/p[1-8]\.jpg|chinadaily|facebook\.com|fbcdn/i.test(html)) {
     throw new Error('Preview HTML should stay inside preview/ and off the network');
   }
   fs.mkdirSync(path.dirname(outFile), { recursive: true });

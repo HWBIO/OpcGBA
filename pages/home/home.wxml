@@ -7,7 +7,7 @@
       <view class="banner-sub">{{t.banner_sub}}</view>
     </view>
   </view>
-  <view class="filter-row">
+  <view class="home-filters">
     <view
       wx:for="{{filters}}"
       wx:key="key"

@@ -9,7 +9,7 @@ const job = require('../models/job');
 const promo = require('../models/promo');
 const favoriteStore = require('./favorite-store');
 
-const HOME_LIMIT = 9;
+const HOME_LIMIT = 10;
 const MIX_LIMIT = 4;
 
 function take(list, count) {
@@ -19,6 +19,16 @@ function take(list, count) {
 function homeFeed(filter) {
   if (filter === 'news') {
     return take(news.list(), HOME_LIMIT).map(function (entity) {
+      return feedItem.wrap('news', entity);
+    });
+  }
+  if (filter === 'interview') {
+    return take(news.listByType('访谈'), HOME_LIMIT).map(function (entity) {
+      return feedItem.wrap('news', entity);
+    });
+  }
+  if (filter === 'feature') {
+    return take(news.listByType('特稿'), HOME_LIMIT).map(function (entity) {
       return feedItem.wrap('news', entity);
     });
   }
