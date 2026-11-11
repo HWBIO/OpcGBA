@@ -1,7 +1,8 @@
 /**
  * News / policy.
  * Fields: id, title, city, articleType (访谈|新闻|特稿), source, summary, content, img.
- * Optional date, video {src, poster}, and figures [{src, caption}].
+ * Optional date, video {src, poster}, figures [{src, caption}], and blocks for in-flow text and figures.
+ * coverFit 'contain' shows the whole poster on the detail page. Empty city is omitted from cards.
  * articleType is an enum on this model only. It is not a tag and not a subcategory tree.
  * Favorite key: news:{id}
  */
@@ -28,6 +29,21 @@ function figuresOf(raw) {
   return out;
 }
 
+function blocksOf(raw) {
+  const out = [];
+  const list = raw.blocks || [];
+  for (let i = 0; i < list.length; i++) {
+    const block = list[i];
+    if (!block) continue;
+    if (block.type === 'figure' && block.src) {
+      out.push({ type: 'figure', key: block.key || ('f' + i), src: block.src, caption: block.caption || '' });
+    } else if (block.type === 'text' && block.body) {
+      out.push({ type: 'text', key: block.key || ('t' + i), body: block.body });
+    }
+  }
+  return out;
+}
+
 function videoOf(raw) {
   if (!raw.video || !raw.video.src) return null;
   return {
@@ -47,8 +63,10 @@ function create(raw) {
     summary: raw.summary || '',
     content: raw.content || '',
     img: raw.img || covers.forId(raw.id),
+    coverFit: raw.coverFit === 'contain' ? 'contain' : '',
     video: videoOf(raw),
-    figures: figuresOf(raw)
+    figures: figuresOf(raw),
+    blocks: blocksOf(raw)
   };
 }
 
@@ -97,6 +115,11 @@ function typeText(entity, t) {
   return t.article_type + labels.articleTypeLabel(entity.articleType, t);
 }
 
+function cityText(entity, t) {
+  if (!entity.city) return '';
+  return labels.cityLabel(entity.city, t);
+}
+
 function baseCard(entity, favored) {
   return {
     kind: 'news',
@@ -104,6 +127,7 @@ function baseCard(entity, favored) {
     favoriteKey: favoriteKeyOf(entity.id),
     title: entity.title,
     cover: entity.img,
+    coverPosition: entity.coverFit === 'contain' ? 'top' : '',
     description: entity.summary,
     extra: '',
     tags: [],
@@ -126,7 +150,7 @@ function toListCard(entity, t, favored) {
   const card = baseCard(entity, favored);
   card.layout = 'cover';
   card.meta = joinMeta([
-    labels.cityLabel(entity.city, t),
+    cityText(entity, t),
     sourceText(entity, t),
     typeText(entity, t)
   ]);
@@ -145,9 +169,11 @@ function toDetail(entity, t, favored) {
     favoriteKey: favoriteKeyOf(entity.id),
     title: entity.title,
     cover: entity.img,
+    coverFit: entity.coverFit,
     hideCover: !!(entity.video && entity.video.src),
     video: entity.video,
     figures: entity.figures,
+    blocks: entity.blocks,
     content: entity.content || entity.summary,
     tags: [],
     metas: metas,
@@ -165,7 +191,7 @@ function toFavoriteRow(entity, t) {
     kind: 'news',
     id: entity.id,
     title: entity.title,
-    subtitle: labels.cityLabel(entity.city, t)
+    subtitle: cityText(entity, t)
   };
 }
 
