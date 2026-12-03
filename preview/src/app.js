@@ -27,6 +27,8 @@ var state = {
   profileForm: null,
   verifyForm: null,
   enterpriseForm: null,
+  loginSheet: false,
+  loginAgreed: false,
   timer: null,
   toastTimer: null,
   detailView: null,
@@ -761,7 +763,7 @@ function loadDetail(route, t) {
 
 function renderOverlays(t) {
   var phone = document.getElementById('phone');
-  var old = phone.querySelectorAll('.sheet-overlay, .bottom-sheet, .dialog-overlay');
+  var old = phone.querySelectorAll('.sheet-overlay, .bottom-sheet, .dialog-overlay, .login-mask');
   for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
   if (state.contact) {
     var dialog = document.createElement('div');
@@ -788,6 +790,19 @@ function renderOverlays(t) {
     sheet.innerHTML = '<div class="sheet-handle"></div>' + body
       + '<button type="button" class="btn btn-primary btn-block" data-action="close-sheet">' + esc(t.sheet_close) + '</button>';
     phone.appendChild(sheet);
+  }
+  var route = parseRoute();
+  if (state.loginSheet && route.name === 'mine' && !session.getState().isLoggedIn) {
+    var mask = document.createElement('div');
+    mask.className = 'login-mask';
+    mask.innerHTML = '<div class="login-sheet">'
+      + '<button type="button" class="login-close" data-action="close-login-sheet">×</button>'
+      + '<div class="login-phone">' + esc(t.login_phone) + '</div>'
+      + '<div class="login-agree"><button type="button" class="login-check' + (state.loginAgreed ? ' on' : '') + '" data-action="toggle-login-agree" aria-pressed="' + (state.loginAgreed ? 'true' : 'false') + '"></button>'
+      + '<div class="login-agree-text">' + esc(t.login_agree_lead) + '<span class="login-link">' + esc(t.login_doc_user) + '</span><span class="login-link">' + esc(t.login_doc_privacy) + '</span>' + esc(t.login_agree_and) + '<span class="login-link">' + esc(t.login_doc_boss) + '</span></div></div>'
+      + '<div class="login-actions"><button type="button" class="login-switch" data-action="switch-login-account">' + esc(t.login_switch) + '</button>'
+      + '<button type="button" class="login-confirm" data-action="one-tap-login">' + esc(t.login_one_tap) + '</button></div></div>';
+    phone.appendChild(mask);
   }
 }
 
@@ -820,6 +835,7 @@ function render() {
     state.sheet = '';
     state.contact = null;
     state.chat = null;
+    state.loginSheet = false;
     state.routeKey = key;
   }
   state.detailView = state.chat ? null : loadDetail(route, t);
@@ -977,6 +993,28 @@ function onClick(event) {
     return;
   }
   if (action === 'login') {
+    state.loginSheet = true;
+    state.loginAgreed = false;
+    render();
+    return;
+  }
+  if (action === 'close-login-sheet' || action === 'switch-login-account') {
+    state.loginSheet = false;
+    state.loginAgreed = false;
+    render();
+    return;
+  }
+  if (action === 'toggle-login-agree') {
+    state.loginAgreed = !state.loginAgreed;
+    render();
+    return;
+  }
+  if (action === 'one-tap-login') {
+    if (!state.loginAgreed) {
+      toast(t.login_need_agree);
+      return;
+    }
+    state.loginSheet = false;
     session.login();
     toast(t.login_ok);
     render();

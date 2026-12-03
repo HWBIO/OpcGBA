@@ -541,3 +541,60 @@ select.form-input { height: 40px; appearance: auto; }
 .chat-input-bar { display: flex; padding: 8px; background: white; border-top: 1px solid #eee; gap: 8px; }
 .chat-input { flex: 1; padding: 8px 12px; border: 1px solid #eee; border-radius: 18px; }
 .chat-send { flex: none; width: 60px; background: var(--primary); color: white; }
+.login-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+}
+.login-sheet {
+  position: relative;
+  width: 100%;
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  padding: 14px 16px 24px;
+  box-sizing: border-box;
+}
+.login-close {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  font-size: 22px;
+  line-height: 28px;
+  color: #999;
+  background: none;
+}
+.login-phone {
+  margin: 18px 24px 14px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+.login-agree { display: flex; align-items: flex-start; gap: 8px; margin: 4px 4px 18px; }
+.login-check {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  background: #fff;
+  flex: none;
+  padding: 0;
+}
+.login-check.on { border-color: #00c2b3; background: #00c2b3; }
+.login-agree-text { flex: 1; font-size: 12px; line-height: 1.6; color: #333; text-align: left; }
+.login-link { color: #00c2b3; }
+.login-actions { display: flex; gap: 12px; }
+.login-switch, .login-confirm {
+  flex: 1;
+  height: 40px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.login-switch { background: #f2f3f5; color: #666; }
+.login-confirm { background: #00c2b3; color: #fff; }

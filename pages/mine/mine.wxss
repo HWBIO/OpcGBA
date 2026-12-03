@@ -1,3 +1,109 @@
 .menu-hint {
   margin-right: 8rpx;
 }
+
+.login-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+}
+
+.login-sheet {
+  position: relative;
+  width: 100%;
+  background: #fff;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 28rpx 32rpx 48rpx;
+  box-sizing: border-box;
+}
+
+.login-close {
+  position: absolute;
+  right: 28rpx;
+  top: 20rpx;
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: 40rpx;
+  color: #999;
+}
+
+.login-phone {
+  margin: 36rpx 48rpx 28rpx;
+  text-align: center;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: 1rpx;
+}
+
+.login-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin: 8rpx 8rpx 36rpx;
+}
+
+.login-check {
+  width: 32rpx;
+  height: 32rpx;
+  margin-top: 4rpx;
+  border: 2rpx solid #ccc;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.login-check.on {
+  border-color: #00c2b3;
+  background: #00c2b3;
+}
+
+.login-agree-text {
+  flex: 1;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #333;
+}
+
+.login-link {
+  color: #00c2b3;
+}
+
+.login-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+.login-switch,
+.login-confirm {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 12rpx;
+  font-size: 30rpx;
+  margin: 0;
+  padding: 0;
+}
+
+.login-switch {
+  background: #f2f3f5;
+  color: #666;
+}
+
+.login-confirm {
+  background: #00c2b3;
+  color: #fff;
+}
+
+.login-switch::after,
+.login-confirm::after {
+  border: none;
+}
