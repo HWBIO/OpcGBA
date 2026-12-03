@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "社区",
+  "navigationBarTitleText": "工作",
   "usingComponents": {
     "city-filter": "/components/city-filter/city-filter",
     "info-card": "/components/info-card/info-card"

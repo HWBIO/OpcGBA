@@ -1,19 +1,24 @@
 <view class="page">
   <view class="sub-tabs">
-    <view class="sub-tab {{tab === 'community' ? 'active' : ''}}" data-tab="community" bindtap="onTab">{{t.tab_community}}</view>
+    <view class="sub-tab {{tab === 'project' ? 'active' : ''}}" data-tab="project" bindtap="onTab">{{t.tab_project}}</view>
     <view class="sub-tab {{tab === 'jobs' ? 'active' : ''}}" data-tab="jobs" bindtap="onTab">{{t.jobs}}</view>
   </view>
 
-  <block wx:if="{{tab === 'community'}}">
-    <city-filter value="{{communityCity}}" bind:change="onCommunityCity" />
-    <info-card
-      wx:for="{{communityCards}}"
-      wx:key="favoriteKey"
-      view="{{item}}"
-      bind:open="onOpen"
-      bind:fav="onFav"
-    />
-    <view wx:if="{{communityCards.length === 0}}" class="empty">{{t.empty}}</view>
+  <block wx:if="{{tab === 'project'}}">
+    <view
+      class="project-card"
+      wx:for="{{projects}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onProject"
+    >
+      <view class="project-row">
+        <view class="card-title">{{item.title}}</view>
+        <text class="project-price">{{item.price}}</text>
+      </view>
+      <view class="project-meta">{{item.source}} · {{item.category}}</view>
+    </view>
+    <view wx:if="{{projects.length === 0}}" class="empty">{{t.empty}}</view>
   </block>
 
   <block wx:else>

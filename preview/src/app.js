@@ -3,6 +3,8 @@ var news = require('../../models/news');
 var activity = require('../../models/activity');
 var community = require('../../models/community');
 var job = require('../../models/job');
+var project = require('../../models/project');
+var infoSub = require('../../models/info-subcategory');
 var promo = require('../../models/promo');
 var city = require('../../models/city');
 var profileModel = require('../../models/profile');
@@ -17,7 +19,8 @@ var state = {
   routeKey: '',
   homeFilter: 'all',
   newsCity: '全部',
-  communityTab: 'community',
+  communityTab: 'project',
+  infoTab: 'news',
   communityCity: '全部',
   jobsCity: '全部',
   expanded: {},
@@ -56,9 +59,9 @@ function asset(src) {
 function parseRoute() {
   var raw = (location.hash || '').replace(/^#/, '');
   var parts = raw.split('/').filter(function (part) { return part; });
-  var name = parts[0] || 'home';
+  var name = parts[0] || 'community';
   var known = {
-    home: 1, news: 1, community: 1, mine: 1, activity: 1, job: 1,
+    home: 1, news: 1, community: 1, mine: 1, activity: 1, job: 1, project: 1,
     profile: 1, verify: 1, membership: 1, enterprise: 1, favorites: 1, fbti: 1, join: 1, language: 1
   };
   if (!known[name]) name = 'home';
@@ -84,7 +87,7 @@ function titleFor(route, t) {
   if (route.name === 'home') return t.tab_home;
   if (route.name === 'news') return route.id ? t.nav_detail : t.tab_news;
   if (route.name === 'community') return route.id ? t.nav_detail : t.tab_community;
-  if (route.name === 'activity' || route.name === 'job') return t.nav_detail;
+  if (route.name === 'activity' || route.name === 'job' || route.name === 'project') return t.nav_detail;
   if (route.name === 'mine') return t.tab_mine;
   if (route.name === 'profile') return t.nav_edit;
   if (route.name === 'verify') return t.nav_verify;
@@ -348,20 +351,56 @@ function homePage(t) {
 }
 
 function newsPage(t) {
-  var records = news.listByCity(state.newsCity).slice(0, 10);
-  var html = '<div class="page" data-page="news">' + cityFilter('news', state.newsCity, t);
+  var sub = infoSub.isKey(state.infoTab) ? state.infoTab : infoSub.DEFAULT;
+  var tabs = [
+    { key: 'news', label: t.info_news },
+    { key: 'interview', label: t.info_interview },
+    { key: 'events', label: t.info_events },
+    { key: 'community', label: t.info_community }
+  ];
+  var html = '<div class="page" data-page="news"><div class="sub-tabs">';
+  for (var i = 0; i < tabs.length; i++) {
+    html += '<button type="button" class="sub-tab' + (sub === tabs[i].key ? ' active' : '') + '" data-action="subtab" data-scope="info" data-tab="' + tabs[i].key + '">' + esc(tabs[i].label) + '</button>';
+  }
+  html += '</div>';
+  var records = [];
+  var model = news;
+  if (sub === 'interview') records = news.listByType('访谈');
+  else if (sub === 'events') {
+    records = activity.list();
+    model = activity;
+  } else if (sub === 'community') {
+    records = community.listNewest();
+    model = community;
+  } else records = news.listByArticleTypes(['新闻', '特稿']);
   if (!records.length) html += emptyHtml(t);
-  for (var i = 0; i < records.length; i++) {
-    html += cardHtml(news.toListCard(records[i], t, favoriteStore.has(news.favoriteKeyOf(records[i].id))));
+  for (var n = 0; n < records.length; n++) {
+    html += cardHtml(model.toListCard(records[n], t, favoriteStore.has(model.favoriteKeyOf(records[n].id))));
   }
   html += '</div>';
   return html;
 }
 
+function projectCardHtml(entity) {
+  return '<div class="card project-card" data-action="open" data-kind="project" data-id="' + esc(entity.id) + '">'
+    + '<div class="card-body"><div class="project-row"><div class="card-title">' + esc(entity.title) + '</div>'
+    + '<div class="project-price">' + esc(entity.price) + '</div></div>'
+    + '<div class="card-meta"><span class="meta-text">' + esc(entity.source + ' · ' + entity.category) + '</span></div></div></div>';
+}
+
+function projectDetailPage(id, t) {
+  var entity = project.getById(id);
+  if (!entity) return '<div class="page" data-page="project-detail">' + emptyHtml(t) + '</div>';
+  return '<div class="page" data-page="project-detail"><div class="project-detail"><div class="card-title">' + esc(entity.title) + '</div>'
+    + '<div class="project-price">' + esc(entity.price) + '</div>'
+    + '<div class="readonly-line">' + esc(entity.source) + '</div>'
+    + '<div class="readonly-line">' + esc(entity.category) + '</div></div></div>';
+}
+
 function communityPage(t) {
   var html = '<div class="page" data-page="community"><div class="sub-tabs">'
-    + '<button type="button" class="sub-tab' + (state.communityTab === 'community' ? ' active' : '') + '" data-action="subtab" data-tab="community">' + esc(t.tab_community) + '</button>'
-    + '<button type="button" class="sub-tab' + (state.communityTab === 'jobs' ? ' active' : '') + '" data-action="subtab" data-tab="jobs">' + esc(t.jobs) + '</button>'
+    + '<button type="button" class="sub-tab' + (state.communityTab === 'project' ? ' active' : '') + '" data-action="subtab" data-scope="work" data-tab="project">' + esc(t.tab_project) + '</button>'
+    + '<button type="button" class="sub-tab' + (state.communityTab === 'jobs' ? ' active' : '') + '" data-action="subtab" data-scope="work" data-tab="jobs">' + esc(t.jobs) + '</button>'
     + '</div>';
   if (state.communityTab === 'jobs') {
     var jobs = job.listForBoard(state.jobsCity);
@@ -371,12 +410,9 @@ function communityPage(t) {
       html += cardHtml(job.toListCard(jobs[j], t, favoriteStore.has(job.favoriteKeyOf(jobs[j].id))));
     }
   } else {
-    var groups = community.listByCity(state.communityCity);
-    html += cityFilter('community', state.communityCity, t);
-    if (!groups.length) html += emptyHtml(t);
-    for (var i = 0; i < groups.length; i++) {
-      html += cardHtml(community.toListCard(groups[i], t, favoriteStore.has(community.favoriteKeyOf(groups[i].id))));
-    }
+    var tasks = project.list();
+    if (!tasks.length) html += emptyHtml(t);
+    for (var i = 0; i < tasks.length; i++) html += projectCardHtml(tasks[i]);
   }
   html += '</div>';
   return html;
@@ -639,6 +675,7 @@ function pageHtml(route, t) {
   if (route.name === 'news') return detailPage('news', route.id, t);
   if (route.name === 'community' && !route.id) return communityPage(t);
   if (route.name === 'community') return detailPage('community', route.id, t);
+  if (route.name === 'project') return projectDetailPage(route.id, t);
   if (route.name === 'activity') return detailPage('activity', route.id, t);
   if (route.name === 'job') return detailPage('job', route.id, t);
   if (route.name === 'mine') return minePage(t);
@@ -663,7 +700,7 @@ function needsLogin(route) {
 
 function activeTab(route) {
   if (route.name === 'news') return 'news';
-  if (route.name === 'community' || route.name === 'job') return 'community';
+  if (route.name === 'community' || route.name === 'job' || route.name === 'project') return 'community';
   if (route.name === 'mine' || route.name === 'profile' || route.name === 'verify' || route.name === 'membership' || route.name === 'enterprise' || route.name === 'favorites' || route.name === 'fbti' || route.name === 'join' || route.name === 'language') return 'mine';
   return 'home';
 }
@@ -798,6 +835,10 @@ function openKind(kind, id) {
     go('#/fbti');
     return;
   }
+  if (kind === 'project') {
+    go('#/project/' + id);
+    return;
+  }
   if (!MODELS[kind]) return;
   go('#/' + kind + '/' + id);
 }
@@ -838,7 +879,9 @@ function onClick(event) {
     return;
   }
   if (action === 'subtab') {
-    state.communityTab = el.getAttribute('data-tab');
+    var subScope = el.getAttribute('data-scope');
+    if (subScope === 'info') state.infoTab = el.getAttribute('data-tab');
+    else state.communityTab = el.getAttribute('data-tab');
     render();
     return;
   }
@@ -1070,7 +1113,9 @@ function readPhoto(file) {
 
 function start() {
   session.init();
-  if (!location.hash) history.replaceState(null, '', '#/home');
+  if (!location.hash || location.hash === '#' || location.hash === '#/') {
+    history.replaceState(null, '', '#/community');
+  }
   document.getElementById('phone').addEventListener('click', onClick);
   document.getElementById('content').addEventListener('input', onInput);
   document.getElementById('content').addEventListener('change', onInput);

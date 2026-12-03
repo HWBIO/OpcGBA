@@ -1,15 +1,15 @@
 const localeBehavior = require('../../behaviors/locale');
 const localeStore = require('../../services/locale-store');
-const community = require('../../models/community');
+const project = require('../../models/project');
 const job = require('../../models/job');
 const favoriteStore = require('../../services/favorite-store');
 const navigation = require('../../services/navigation');
 
-function cardsFor(records, model, t) {
+function jobCards(records, t) {
   const cards = [];
   for (let i = 0; i < records.length; i++) {
     const entity = records[i];
-    cards.push(model.toListCard(entity, t, favoriteStore.has(model.favoriteKeyOf(entity.id))));
+    cards.push(job.toListCard(entity, t, favoriteStore.has(job.favoriteKeyOf(entity.id))));
   }
   return cards;
 }
@@ -17,10 +17,9 @@ function cardsFor(records, model, t) {
 Page({
   behaviors: [localeBehavior],
   data: {
-    tab: 'community',
-    communityCity: '全部',
+    tab: 'project',
     jobsCity: '全部',
-    communityCards: [],
+    projects: [],
     jobCards: [],
   },
   onShow() {
@@ -31,20 +30,19 @@ Page({
   },
   paint(t) {
     this.setData({
-      communityCards: cardsFor(community.listByCity(this.data.communityCity), community, t),
-      jobCards: cardsFor(job.listForBoard(this.data.jobsCity), job, t)
+      projects: project.list(),
+      jobCards: jobCards(job.listForBoard(this.data.jobsCity), t)
     });
   },
   onTab(e) {
     this.setData({ tab: e.currentTarget.dataset.tab });
   },
-  onCommunityCity(e) {
-    this.setData({ communityCity: e.detail.city });
-    this.paint(localeStore.pack());
-  },
   onJobsCity(e) {
     this.setData({ jobsCity: e.detail.city });
     this.paint(localeStore.pack());
+  },
+  onProject(e) {
+    wx.navigateTo({ url: '/pages/project-detail/project-detail?id=' + e.currentTarget.dataset.id });
   },
   onOpen(e) {
     navigation.open(e.detail.kind, e.detail.id);

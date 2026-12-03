@@ -367,6 +367,50 @@ button::after {
   color: #333;
 }
 
+.project-card {
+  background: #fff;
+  border-radius: 24rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+  padding: 24rpx 28rpx;
+}
+
+.project-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.project-card .card-title,
+.project-detail .card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #1a1a1a;
+}
+
+.project-price {
+  flex: none;
+  color: #e84a5f;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.project-meta {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.project-detail {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+}
+
 .interest-tags {
   display: flex;
   flex-wrap: wrap;

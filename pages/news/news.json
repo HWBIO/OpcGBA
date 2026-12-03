@@ -1,7 +1,6 @@
 {
   "navigationBarTitleText": "资讯",
   "usingComponents": {
-    "city-filter": "/components/city-filter/city-filter",
     "info-card": "/components/info-card/info-card"
   }
 }
