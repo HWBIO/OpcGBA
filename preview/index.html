@@ -551,6 +551,63 @@ select.form-input { height: 40px; appearance: auto; }
 .chat-input-bar { display: flex; padding: 8px; background: white; border-top: 1px solid #eee; gap: 8px; }
 .chat-input { flex: 1; padding: 8px 12px; border: 1px solid #eee; border-radius: 18px; }
 .chat-send { flex: none; width: 60px; background: var(--primary); color: white; }
+.login-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+}
+.login-sheet {
+  position: relative;
+  width: 100%;
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  padding: 14px 16px 24px;
+  box-sizing: border-box;
+}
+.login-close {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  font-size: 22px;
+  line-height: 28px;
+  color: #999;
+  background: none;
+}
+.login-phone {
+  margin: 18px 24px 14px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+.login-agree { display: flex; align-items: flex-start; gap: 8px; margin: 4px 4px 18px; }
+.login-check {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  background: #fff;
+  flex: none;
+  padding: 0;
+}
+.login-check.on { border-color: #00c2b3; background: #00c2b3; }
+.login-agree-text { flex: 1; font-size: 12px; line-height: 1.6; color: #333; text-align: left; }
+.login-link { color: #00c2b3; }
+.login-actions { display: flex; gap: 12px; }
+.login-switch, .login-confirm {
+  flex: 1;
+  height: 40px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.login-switch { background: #f2f3f5; color: #666; }
+.login-confirm { background: #00c2b3; color: #fff; }
 
 </style>
 </head>
@@ -2931,6 +2988,15 @@ const DICT = {
     more: '更多',
     collapse: '收起',
     wx_login: '微信登录',
+    login_phone: '+86 189*******21',
+    login_agree_lead: '使用该功能需注册/登录平台账号，阅读并同意',
+    login_doc_user: '《用户协议》',
+    login_doc_privacy: '《隐私政策》',
+    login_agree_and: '和',
+    login_doc_boss: '《BOSS直聘｜求职招聘找工作小程序隐私保护指引》',
+    login_switch: '更换账号',
+    login_one_tap: '一键登录',
+    login_need_agree: '请先阅读并同意',
     logout: '退出',
     not_login: '未登录',
     login_more: '登录后查看更多',
@@ -3116,6 +3182,15 @@ const DICT = {
     more: 'More',
     collapse: 'Hide',
     wx_login: 'WeChat login',
+    login_phone: '+86 189*******21',
+    login_agree_lead: '使用该功能需注册/登录平台账号，阅读并同意',
+    login_doc_user: '《用户协议》',
+    login_doc_privacy: '《隐私政策》',
+    login_agree_and: '和',
+    login_doc_boss: '《BOSS直聘｜求职招聘找工作小程序隐私保护指引》',
+    login_switch: '更换账号',
+    login_one_tap: '一键登录',
+    login_need_agree: 'Please read and agree first',
     logout: 'Log out',
     not_login: 'Not signed in',
     login_more: 'Sign in to see more',
@@ -3301,6 +3376,15 @@ const DICT = {
     more: '更多',
     collapse: '收起',
     wx_login: '微信登入',
+    login_phone: '+86 189*******21',
+    login_agree_lead: '使用该功能需注册/登录平台账号，阅读并同意',
+    login_doc_user: '《用户协议》',
+    login_doc_privacy: '《隐私政策》',
+    login_agree_and: '和',
+    login_doc_boss: '《BOSS直聘｜求职招聘找工作小程序隐私保护指引》',
+    login_switch: '更换账号',
+    login_one_tap: '一键登录',
+    login_need_agree: '請先閱讀並同意',
     logout: '登出',
     not_login: '未登入',
     login_more: '登入後查看更多',
@@ -3502,6 +3586,8 @@ var state = {
   profileForm: null,
   verifyForm: null,
   enterpriseForm: null,
+  loginSheet: false,
+  loginAgreed: false,
   timer: null,
   toastTimer: null,
   detailView: null,
@@ -4236,7 +4322,7 @@ function loadDetail(route, t) {
 
 function renderOverlays(t) {
   var phone = document.getElementById('phone');
-  var old = phone.querySelectorAll('.sheet-overlay, .bottom-sheet, .dialog-overlay');
+  var old = phone.querySelectorAll('.sheet-overlay, .bottom-sheet, .dialog-overlay, .login-mask');
   for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
   if (state.contact) {
     var dialog = document.createElement('div');
@@ -4263,6 +4349,19 @@ function renderOverlays(t) {
     sheet.innerHTML = '<div class="sheet-handle"></div>' + body
       + '<button type="button" class="btn btn-primary btn-block" data-action="close-sheet">' + esc(t.sheet_close) + '</button>';
     phone.appendChild(sheet);
+  }
+  var route = parseRoute();
+  if (state.loginSheet && route.name === 'mine' && !session.getState().isLoggedIn) {
+    var mask = document.createElement('div');
+    mask.className = 'login-mask';
+    mask.innerHTML = '<div class="login-sheet">'
+      + '<button type="button" class="login-close" data-action="close-login-sheet">×</button>'
+      + '<div class="login-phone">' + esc(t.login_phone) + '</div>'
+      + '<div class="login-agree"><button type="button" class="login-check' + (state.loginAgreed ? ' on' : '') + '" data-action="toggle-login-agree" aria-pressed="' + (state.loginAgreed ? 'true' : 'false') + '"></button>'
+      + '<div class="login-agree-text">' + esc(t.login_agree_lead) + '<span class="login-link">' + esc(t.login_doc_user) + '</span>、<span class="login-link">' + esc(t.login_doc_privacy) + '</span>' + esc(t.login_agree_and) + '<span class="login-link">' + esc(t.login_doc_boss) + '</span></div></div>'
+      + '<div class="login-actions"><button type="button" class="login-switch" data-action="switch-login-account">' + esc(t.login_switch) + '</button>'
+      + '<button type="button" class="login-confirm" data-action="one-tap-login">' + esc(t.login_one_tap) + '</button></div></div>';
+    phone.appendChild(mask);
   }
 }
 
@@ -4295,6 +4394,7 @@ function render() {
     state.sheet = '';
     state.contact = null;
     state.chat = null;
+    state.loginSheet = false;
     state.routeKey = key;
   }
   state.detailView = state.chat ? null : loadDetail(route, t);
@@ -4452,6 +4552,28 @@ function onClick(event) {
     return;
   }
   if (action === 'login') {
+    state.loginSheet = true;
+    state.loginAgreed = false;
+    render();
+    return;
+  }
+  if (action === 'close-login-sheet' || action === 'switch-login-account') {
+    state.loginSheet = false;
+    state.loginAgreed = false;
+    render();
+    return;
+  }
+  if (action === 'toggle-login-agree') {
+    state.loginAgreed = !state.loginAgreed;
+    render();
+    return;
+  }
+  if (action === 'one-tap-login') {
+    if (!state.loginAgreed) {
+      toast(t.login_need_agree);
+      return;
+    }
+    state.loginSheet = false;
     session.login();
     toast(t.login_ok);
     render();

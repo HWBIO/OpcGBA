@@ -19,6 +19,8 @@ Page({
     cityLabel: '',
     status: 'none',
     langLabel: '简体中文',
+    loginSheet: false,
+    loginAgreed: false,
   },
   onShow() {
     session.settleVerification();
@@ -67,10 +69,29 @@ Page({
     if (session.getState().isLoggedIn) {
       session.logout();
       this.clearTimer();
+      this.setData({ loginSheet: false, loginAgreed: false });
       wx.showToast({ title: t.logout_ok, icon: 'none' });
       this.paint(t);
       return;
     }
+    this.setData({ loginSheet: true, loginAgreed: false });
+  },
+  onCloseLogin() {
+    this.setData({ loginSheet: false, loginAgreed: false });
+  },
+  onToggleAgree() {
+    this.setData({ loginAgreed: !this.data.loginAgreed });
+  },
+  onOneTap() {
+    const t = localeStore.pack();
+    if (!this.data.loginAgreed) {
+      wx.showToast({ title: t.login_need_agree, icon: 'none' });
+      return;
+    }
+    this.setData({ loginSheet: false });
+    this.finishLogin(t);
+  },
+  finishLogin(t) {
     wx.showLoading({ title: t.logging_in, mask: true });
     let finished = false;
     const that = this;
@@ -102,5 +123,6 @@ Page({
   },
   goLanguage() {
     wx.navigateTo({ url: '/pages/language/language' });
-  }
+  },
+  noop() {}
 });

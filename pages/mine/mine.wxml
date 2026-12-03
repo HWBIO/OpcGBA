@@ -55,4 +55,20 @@
       <text class="arrow">›</text>
     </view>
   </view>
+  <view wx:if="{{loginSheet && !isLoggedIn}}" class="login-mask" catchtouchmove="noop">
+    <view class="login-sheet" catchtap="noop">
+      <text class="login-close" catchtap="onCloseLogin">×</text>
+      <view class="login-phone">{{t.login_phone}}</view>
+      <view class="login-agree" catchtap="onToggleAgree">
+        <view class="login-check {{loginAgreed ? 'on' : ''}}"></view>
+        <view class="login-agree-text">
+          <text>{{t.login_agree_lead}}</text><text class="login-link">{{t.login_doc_user}}</text><text>、</text><text class="login-link">{{t.login_doc_privacy}}</text><text>{{t.login_agree_and}}</text><text class="login-link">{{t.login_doc_boss}}</text>
+        </view>
+      </view>
+      <view class="login-actions">
+        <button class="login-switch" catchtap="onCloseLogin">{{t.login_switch}}</button>
+        <button class="login-confirm" catchtap="onOneTap">{{t.login_one_tap}}</button>
+      </view>
+    </view>
+  </view>
 </view>
