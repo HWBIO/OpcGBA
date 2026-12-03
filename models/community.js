@@ -40,6 +40,12 @@ function getById(id) {
   return null;
 }
 
+function listNewest() {
+  const all = list();
+  all.sort(function (a, b) { return b.id - a.id; });
+  return all;
+}
+
 function listByCity(city) {
   const all = list();
   if (!city || city === '全部') return all;
@@ -121,6 +127,7 @@ module.exports = {
   list: list,
   getById: getById,
   listByCity: listByCity,
+  listNewest: listNewest,
   favoriteKeyOf: favoriteKeyOf,
   toListCard: toListCard,
   toDetail: toDetail,

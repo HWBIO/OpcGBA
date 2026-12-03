@@ -325,6 +325,42 @@ function assertModels() {
   if (!mixedHasSalonActivity || mixedHasSalonNews) {
     throw new Error('Home 全部 must keep the salon as an activity only');
   }
+  var project = require('../models/project');
+  var infoSub = require('../models/info-subcategory');
+  var tasks = project.list();
+  if (tasks.length !== 10) throw new Error('Outsourcing list must have 10 tasks');
+  var prices = {};
+  for (var p = 0; p < tasks.length; p++) {
+    if (!tasks[p].title || !tasks[p].price) throw new Error('Outsourcing task is missing a title or price');
+    if (prices[tasks[p].price]) throw new Error('Outsourcing prices must stay distinct');
+    prices[tasks[p].price] = true;
+    if (tasks[p].source !== '猪八戒' || tasks[p].category !== '网站开发') {
+      throw new Error('Outsourcing source or category changed');
+    }
+  }
+  if (tasks[0].title !== '网站建设WordPress开发Shopify建站' || tasks[0].price !== '¥100' || tasks[9].price !== '¥9000') {
+    throw new Error('Outsourcing titles or prices do not match the indexed list');
+  }
+  if (infoSub.DEFAULT !== 'news' || infoSub.KEYS.join(',') !== 'news,interview,events,community') {
+    throw new Error('Info sub-categories are not news, interview, events, community');
+  }
+  var infoNews = news.listByArticleTypes(['新闻', '特稿']);
+  var sawFeature = false;
+  for (var inf = 0; inf < infoNews.length; inf++) {
+    if (infoNews[inf].articleType === '访谈') throw new Error('新闻 sub-category included an interview');
+    if (infoNews[inf].id === 11) sawFeature = true;
+  }
+  if (!sawFeature) throw new Error('特稿 must stay inside the 新闻 sub-category');
+  if (!news.listByType('访谈').length || news.listByType('访谈')[0].id !== 10) {
+    throw new Error('访谈 sub-category no longer leads with the interview');
+  }
+  var newestCommunity = community.listNewest();
+  if (!newestCommunity.length || newestCommunity[0].id !== 19 || newestCommunity[newestCommunity.length - 1].id !== 1) {
+    throw new Error('资讯 community list is not newest id first');
+  }
+  if (zh.tab_community !== '工作' || zh.tab_project !== '项目' || zh.jobs !== '工作' || zh.info_news !== '新闻') {
+    throw new Error('Work tab or 资讯 sub-category labels are wrong');
+  }
 }
 
 function copyTree(src, dest) {
@@ -429,7 +465,7 @@ function main() {
     '  <div class="tab-bar" id="tab-bar">',
     '    <button type="button" class="tab-item active" data-action="tab" data-tab="home"><img alt="" data-icon="home" src="assets/tab/home.png"><span data-label="home">首页</span></button>',
     '    <button type="button" class="tab-item" data-action="tab" data-tab="news"><img alt="" data-icon="news" src="assets/tab/news.png"><span data-label="news">资讯</span></button>',
-    '    <button type="button" class="tab-item" data-action="tab" data-tab="community"><img alt="" data-icon="community" src="assets/tab/community.png"><span data-label="community">社区</span></button>',
+    '    <button type="button" class="tab-item" data-action="tab" data-tab="community"><img alt="" data-icon="community" src="assets/tab/community.png"><span data-label="community">工作</span></button>',
     '    <button type="button" class="tab-item" data-action="tab" data-tab="mine"><img alt="" data-icon="mine" src="assets/tab/mine.png"><span data-label="mine">我的</span></button>',
     '  </div>',
     '  <div class="action-bar" id="action-bar" hidden>',

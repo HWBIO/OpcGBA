@@ -95,10 +95,15 @@ function listByCity(city) {
 }
 
 function listByType(articleType) {
+  return listByArticleTypes([articleType]);
+}
+
+function listByArticleTypes(types) {
   const all = list();
+  const wanted = types || [];
   const out = [];
   for (let i = 0; i < all.length; i++) {
-    if (all[i].articleType === articleType) out.push(all[i]);
+    if (wanted.indexOf(all[i].articleType) >= 0) out.push(all[i]);
   }
   return out;
 }
@@ -201,6 +206,7 @@ module.exports = {
   getById: getById,
   listByCity: listByCity,
   listByType: listByType,
+  listByArticleTypes: listByArticleTypes,
   favoriteKeyOf: favoriteKeyOf,
   toFeedCard: toFeedCard,
   toListCard: toListCard,

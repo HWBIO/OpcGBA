@@ -1,0 +1,9 @@
+<view class="page" wx:if="{{item}}">
+  <view class="project-detail">
+    <view class="card-title">{{item.title}}</view>
+    <view class="project-price">{{item.price}}</view>
+    <view class="readonly-line">{{item.source}}</view>
+    <view class="readonly-line">{{item.category}}</view>
+  </view>
+</view>
+<view wx:else class="page"><view class="empty">{{t.empty}}</view></view>

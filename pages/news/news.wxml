@@ -1,5 +1,13 @@
 <view class="page">
-  <city-filter value="{{city}}" bind:change="onCity" />
+  <view class="sub-tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="sub-tab {{sub === item.key ? 'active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onSub"
+    >{{item.label}}</view>
+  </view>
   <info-card
     wx:for="{{cards}}"
     wx:key="favoriteKey"
