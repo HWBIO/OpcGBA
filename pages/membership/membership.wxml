@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="member-option" bindtap="goPersonal">
+    <image class="member-icon" src="/assets/icons/member-person.svg" mode="aspectFit" />
+    <view class="member-copy">
+      <text class="member-name">{{t.member_personal}}</text>
+      <text class="member-desc">{{t.member_personal_desc}}</text>
+    </view>
+  </view>
+  <view class="member-option" bindtap="goEnterprise">
+    <image class="member-icon" src="/assets/icons/member-enterprise.svg" mode="aspectFit" />
+    <view class="member-copy">
+      <text class="member-name">{{t.member_enterprise}}</text>
+      <text class="member-desc">{{t.member_enterprise_desc}}</text>
+    </view>
+  </view>
+</view>

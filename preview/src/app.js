@@ -23,6 +23,7 @@ var state = {
   expanded: {},
   profileForm: null,
   verifyForm: null,
+  enterpriseForm: null,
   timer: null,
   toastTimer: null,
   detailView: null,
@@ -58,7 +59,7 @@ function parseRoute() {
   var name = parts[0] || 'home';
   var known = {
     home: 1, news: 1, community: 1, mine: 1, activity: 1, job: 1,
-    profile: 1, verify: 1, favorites: 1, fbti: 1, join: 1, language: 1
+    profile: 1, verify: 1, membership: 1, enterprise: 1, favorites: 1, fbti: 1, join: 1, language: 1
   };
   if (!known[name]) name = 'home';
   return { name: name, id: parts[1] || '' };
@@ -87,6 +88,8 @@ function titleFor(route, t) {
   if (route.name === 'mine') return t.tab_mine;
   if (route.name === 'profile') return t.nav_edit;
   if (route.name === 'verify') return t.nav_verify;
+  if (route.name === 'membership') return t.member_choose;
+  if (route.name === 'enterprise') return t.nav_enterprise;
   if (route.name === 'favorites') return route.id ? t.nav_fav_list : t.nav_fav;
   if (route.name === 'fbti') return t.nav_fbti;
   if (route.name === 'join') return t.nav_join;
@@ -416,7 +419,7 @@ function minePage(t) {
   if (account.isLoggedIn) {
     html += '<div class="section-title">' + esc(t.my_services) + '</div><div class="menu-card">'
       + '<button type="button" class="menu-item" data-action="go" data-hash="#/profile"><span class="menu-icon">✏️</span><span class="menu-text">' + esc(t.edit_profile) + '</span><span class="arrow">›</span></button>'
-      + '<button type="button" class="menu-item" data-action="go" data-hash="#/verify"><span class="menu-icon">🪪</span><span class="menu-text">' + esc(t.verify) + '</span>' + badge(status, t) + '<span class="arrow">›</span></button>'
+      + '<button type="button" class="menu-item" data-action="go" data-hash="#/membership"><span class="menu-icon">🪪</span><span class="menu-text">' + esc(t.verify) + '</span>' + badge(status, t) + '<span class="arrow">›</span></button>'
       + '<button type="button" class="menu-item" data-action="go" data-hash="#/favorites"><span class="menu-icon">⭐</span><span class="menu-text">' + esc(t.my_fav) + '</span><span class="arrow">›</span></button>'
       + '</div>';
   }
@@ -463,7 +466,7 @@ function ensureVerifyForm() {
     state.verifyForm = {
       realName: verification.realName || '',
       idNumber: verification.idNumber || '',
-      idType: verification.idType || 'idcard',
+      idType: verification.idType || 'cn_id',
       idPhoto: verification.idPhoto || '',
       idUploaded: !!verification.idUploaded
     };
@@ -475,17 +478,41 @@ function ensureVerifyForm() {
   return state.verifyForm;
 }
 
+function docSelect(field, value, options, locked) {
+  var html = '<select class="form-input" data-field="' + field + '"' + (locked ? ' disabled' : '') + '>';
+  for (var i = 0; i < options.length; i++) {
+    html += '<option value="' + esc(options[i].key) + '"' + (value === options[i].key ? ' selected' : '') + '>' + esc(options[i].label) + '</option>';
+  }
+  return html + '</select>';
+}
+
+function personalDocTypes(t) {
+  return [
+    { key: 'cn_id', label: t.doc_cn_id },
+    { key: 'cn_passport', label: t.doc_cn_passport },
+    { key: 'hk_id', label: t.doc_hk_id },
+    { key: 'mo_id', label: t.doc_mo_id }
+  ];
+}
+
+function orgDocTypes(t) {
+  return [
+    { key: 'cn_license', label: t.org_cn_license },
+    { key: 'hk_br', label: t.org_hk_br },
+    { key: 'mo_license', label: t.org_mo_license }
+  ];
+}
+
+function labelOf(options, key) {
+  for (var i = 0; i < options.length; i++) {
+    if (options[i].key === key) return options[i].label;
+  }
+  return options[0] ? options[0].label : '';
+}
+
 function verifyPage(t) {
   var form = ensureVerifyForm();
-  var types = [
-    { key: 'idcard', label: t.doc_idcard },
-    { key: 'hkmo', label: t.doc_hkmo },
-    { key: 'passport', label: t.doc_passport }
-  ];
-  var chips = '';
-  for (var i = 0; i < types.length; i++) {
-    chips += '<button type="button" class="interest-tag' + (form.idType === types[i].key ? ' selected' : '') + (form.locked ? ' locked' : '') + '" data-action="doc-type" data-id-type="' + types[i].key + '">' + esc(types[i].label) + '</button>';
-  }
+  var types = personalDocTypes(t);
   var statusText = form.status === 'verified' ? t.verified : (form.status === 'pending' ? t.pending : t.unverified);
   var photo = form.idPhoto
     ? '<img class="id-preview" src="' + esc(form.idPhoto) + '" alt="">'
@@ -493,11 +520,54 @@ function verifyPage(t) {
   var submit = form.locked ? '' : '<button type="button" class="btn btn-primary btn-block" data-action="submit-verify">' + esc(t.submit_verify) + '</button>';
   return '<div class="page" data-page="verify"><div class="status-line">' + esc(statusText) + '</div>'
     + '<div class="form-group"><label class="form-label">' + esc(t.real_name) + '</label><input class="form-input" data-field="realName" value="' + esc(form.realName) + '"' + (form.locked ? ' disabled' : '') + '></div>'
-    + '<div class="form-group"><label class="form-label">' + esc(t.id_type) + '</label><div class="interest-tags">' + chips + '</div></div>'
+    + '<div class="form-group"><label class="form-label">' + esc(t.id_type) + '</label>' + docSelect('idType', form.idType, types, form.locked) + '</div>'
     + '<div class="form-group"><label class="form-label">' + esc(t.id_number) + '</label><input class="form-input" data-field="idNumber" value="' + esc(form.idNumber) + '" placeholder="' + esc(t.id_number) + '"' + (form.locked ? ' disabled' : '') + '></div>'
     + '<div class="form-group"><label class="form-label">' + esc(t.phone) + '</label><input class="form-input" value="' + esc(form.phone) + '" disabled></div>'
     + '<div class="form-group"><label class="form-label">' + esc(t.id_photo) + '</label><div class="id-upload' + (form.idUploaded ? ' uploaded' : '') + '" data-action="pick-photo">' + photo + '</div></div>'
     + submit + '</div>';
+}
+
+function membershipPage(t) {
+  return '<div class="page" data-page="membership">'
+    + '<button type="button" class="member-option" data-action="go" data-hash="#/verify"><img class="member-icon" src="' + esc(asset('/assets/icons/member-person.svg')) + '" alt=""><span class="member-copy"><span class="member-name">' + esc(t.member_personal) + '</span><span class="member-desc">' + esc(t.member_personal_desc) + '</span></span></button>'
+    + '<button type="button" class="member-option" data-action="go" data-hash="#/enterprise"><img class="member-icon" src="' + esc(asset('/assets/icons/member-enterprise.svg')) + '" alt=""><span class="member-copy"><span class="member-name">' + esc(t.member_enterprise) + '</span><span class="member-desc">' + esc(t.member_enterprise_desc) + '</span></span></button>'
+    + '</div>';
+}
+
+function ensureEnterpriseForm() {
+  if (!state.enterpriseForm) {
+    var enterprise = session.getState().profile.enterprise;
+    state.enterpriseForm = {
+      docType: enterprise.docType || 'cn_license',
+      phone: enterprise.phone || '',
+      email: enterprise.email || ''
+    };
+  }
+  return state.enterpriseForm;
+}
+
+function enterprisePage(t) {
+  var saved = session.getState().profile.enterprise;
+  var status = profileModel.enterpriseStatusOf(session.getState().profile);
+  var types = orgDocTypes(t);
+  if (status === 'pending') {
+    return '<div class="page" data-page="enterprise"><div class="enterprise-wait">' + esc(t.enterprise_pending) + '</div>'
+      + '<div class="demo-actions"><button type="button" class="demo-btn" data-action="enterprise-pass">' + esc(t.demo_pass) + '</button>'
+      + '<button type="button" class="demo-btn" data-action="enterprise-fail">' + esc(t.demo_fail) + '</button></div></div>';
+  }
+  if (status === 'verified') {
+    return '<div class="page" data-page="enterprise"><div class="status-line">' + esc(t.verified) + '</div>'
+      + '<div class="readonly-line">' + esc(t.org_doc) + '：' + esc(labelOf(types, saved.docType)) + '</div>'
+      + '<div class="readonly-line">' + esc(t.contact_phone) + '：' + esc(saved.phone) + '</div>'
+      + '<div class="readonly-line">' + esc(t.contact_email) + '：' + esc(saved.email) + '</div></div>';
+  }
+  var form = ensureEnterpriseForm();
+  var statusText = status === 'failed' ? t.enterprise_failed : t.unverified;
+  return '<div class="page" data-page="enterprise"><div class="status-line">' + esc(statusText) + '</div>'
+    + '<div class="form-group"><label class="form-label">' + esc(t.org_doc) + '</label>' + docSelect('docType', form.docType, types, false) + '</div>'
+    + '<div class="form-group"><label class="form-label">' + esc(t.contact_phone) + '</label><input class="form-input" data-field="phone" value="' + esc(form.phone) + '"></div>'
+    + '<div class="form-group"><label class="form-label">' + esc(t.contact_email) + '</label><input class="form-input" data-field="email" value="' + esc(form.email) + '"></div>'
+    + '<button type="button" class="btn btn-primary btn-block" data-action="submit-enterprise">' + esc(t.submit_materials) + '</button></div>';
 }
 
 function favoritesPage(t) {
@@ -574,6 +644,8 @@ function pageHtml(route, t) {
   if (route.name === 'mine') return minePage(t);
   if (route.name === 'profile') return profilePage(t);
   if (route.name === 'verify') return verifyPage(t);
+  if (route.name === 'membership') return membershipPage(t);
+  if (route.name === 'enterprise') return enterprisePage(t);
   if (route.name === 'favorites' && !route.id) return favoritesPage(t);
   if (route.name === 'favorites') return favListPage(route.id, t);
   if (route.name === 'fbti') return fbtiPage(t);
@@ -583,7 +655,7 @@ function pageHtml(route, t) {
 }
 
 function needsLogin(route) {
-  if (!session.getState().isLoggedIn && (route.name === 'profile' || route.name === 'verify' || route.name === 'favorites')) {
+  if (!session.getState().isLoggedIn && (route.name === 'profile' || route.name === 'verify' || route.name === 'membership' || route.name === 'enterprise' || route.name === 'favorites')) {
     return true;
   }
   return false;
@@ -592,7 +664,7 @@ function needsLogin(route) {
 function activeTab(route) {
   if (route.name === 'news') return 'news';
   if (route.name === 'community' || route.name === 'job') return 'community';
-  if (route.name === 'mine' || route.name === 'profile' || route.name === 'verify' || route.name === 'favorites' || route.name === 'fbti' || route.name === 'join' || route.name === 'language') return 'mine';
+  if (route.name === 'mine' || route.name === 'profile' || route.name === 'verify' || route.name === 'membership' || route.name === 'enterprise' || route.name === 'favorites' || route.name === 'fbti' || route.name === 'join' || route.name === 'language') return 'mine';
   return 'home';
 }
 
@@ -707,6 +779,7 @@ function render() {
   if (key !== state.routeKey) {
     if (state.routeKey === 'profile:' && key !== 'profile:') state.profileForm = null;
     if (state.routeKey === 'verify:' && key !== 'verify:') state.verifyForm = null;
+    if (state.routeKey === 'enterprise:' && key !== 'enterprise:') state.enterpriseForm = null;
     state.sheet = '';
     state.contact = null;
     state.chat = null;
@@ -870,6 +943,7 @@ function onClick(event) {
     session.logout();
     state.profileForm = null;
     state.verifyForm = null;
+    state.enterpriseForm = null;
     toast(t.logout_ok);
     render();
     return;
@@ -933,6 +1007,32 @@ function onClick(event) {
     render();
     return;
   }
+  if (action === 'submit-enterprise' && state.enterpriseForm) {
+    var phone = (state.enterpriseForm.phone || '').trim();
+    var email = (state.enterpriseForm.email || '').trim();
+    if (!phone) {
+      toast(t.need_phone);
+      return;
+    }
+    if (email.indexOf('@') < 1) {
+      toast(t.need_email);
+      return;
+    }
+    session.submitEnterprise({
+      docType: state.enterpriseForm.docType,
+      phone: phone,
+      email: email
+    });
+    state.enterpriseForm = null;
+    render();
+    return;
+  }
+  if (action === 'enterprise-pass' || action === 'enterprise-fail') {
+    session.reviewEnterprise(action === 'enterprise-pass' ? 'verified' : 'failed');
+    state.enterpriseForm = null;
+    render();
+    return;
+  }
   if (action === 'lang') {
     locale.setLang(el.getAttribute('data-lang'));
     render();
@@ -945,6 +1045,7 @@ function onInput(event) {
   var route = parseRoute();
   if (route.name === 'profile' && state.profileForm) state.profileForm[field] = event.target.value;
   if (route.name === 'verify' && state.verifyForm) state.verifyForm[field] = event.target.value;
+  if (route.name === 'enterprise' && state.enterpriseForm) state.enterpriseForm[field] = event.target.value;
 }
 
 function readPhoto(file) {
@@ -972,6 +1073,7 @@ function start() {
   if (!location.hash) history.replaceState(null, '', '#/home');
   document.getElementById('phone').addEventListener('click', onClick);
   document.getElementById('content').addEventListener('input', onInput);
+  document.getElementById('content').addEventListener('change', onInput);
   document.getElementById('id-file').addEventListener('change', function (event) {
     var file = event.target.files && event.target.files[0];
     event.target.value = '';

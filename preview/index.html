@@ -348,6 +348,35 @@ button { border: none; background: none; cursor: pointer; }
   background: white;
 }
 .form-input:disabled { background: #f7f8fa; color: #999; }
+select.form-input { height: 40px; appearance: auto; }
+.member-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 14px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.member-icon { width: 28px; height: 28px; flex: none; margin-top: 2px; }
+.member-copy { flex: 1; min-width: 0; }
+.member-name { display: block; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.member-desc { display: block; font-size: 13px; line-height: 1.6; color: #666; }
+.enterprise-wait { padding: 24px 4px; font-size: 15px; line-height: 1.7; color: #1a1a1a; }
+.demo-actions { display: flex; gap: 8px; margin-top: 16px; }
+.demo-btn {
+  flex: 1;
+  height: 36px;
+  border-radius: 18px;
+  background: white;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  font-size: 13px;
+}
+.readonly-line { margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: #333; }
 .interest-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .interest-tag {
   padding: 6px 12px;
@@ -2179,17 +2208,27 @@ const INTEREST_OPTIONS = [
   '智能硬件'
 ];
 
-const ID_TYPES = ['idcard', 'hkmo', 'passport'];
+const ID_TYPES = ['cn_id', 'cn_passport', 'hk_id', 'mo_id'];
+const ORG_TYPES = ['cn_license', 'hk_br', 'mo_license'];
 
 function blankVerification() {
   return {
     status: 'none',
     realName: '',
     idNumber: '',
-    idType: 'idcard',
+    idType: 'cn_id',
     idPhoto: '',
     idUploaded: false,
     pendingAt: 0
+  };
+}
+
+function blankEnterprise() {
+  return {
+    status: 'none',
+    docType: 'cn_license',
+    phone: '',
+    email: ''
   };
 }
 
@@ -2199,7 +2238,8 @@ function createDefault() {
     phone: '138****8888',
     city: '广州',
     interests: ['AI编程', '内容运营'],
-    verification: blankVerification()
+    verification: blankVerification(),
+    enterprise: blankEnterprise()
   };
 }
 
@@ -2224,17 +2264,37 @@ function normalizeInterests(list) {
 }
 
 function normalizeIdType(idType) {
-  return ID_TYPES.indexOf(idType) >= 0 ? idType : 'idcard';
+  if (idType === 'idcard') return 'cn_id';
+  if (idType === 'passport') return 'cn_passport';
+  if (idType === 'hkmo') return 'cn_id';
+  return ID_TYPES.indexOf(idType) >= 0 ? idType : 'cn_id';
+}
+
+function normalizeOrgType(docType) {
+  return ORG_TYPES.indexOf(docType) >= 0 ? docType : 'cn_license';
+}
+
+function enterpriseStatusOf(profile) {
+  const enterprise = profile && profile.enterprise;
+  if (!enterprise) return 'none';
+  if (enterprise.status === 'pending' || enterprise.status === 'verified' || enterprise.status === 'failed') {
+    return enterprise.status;
+  }
+  return 'none';
 }
 
 module.exports = {
   INTEREST_OPTIONS: INTEREST_OPTIONS,
   ID_TYPES: ID_TYPES,
+  ORG_TYPES: ORG_TYPES,
   createDefault: createDefault,
   blankVerification: blankVerification,
+  blankEnterprise: blankEnterprise,
   statusOf: statusOf,
+  enterpriseStatusOf: enterpriseStatusOf,
   normalizeInterests: normalizeInterests,
-  normalizeIdType: normalizeIdType
+  normalizeIdType: normalizeIdType,
+  normalizeOrgType: normalizeOrgType
 };
 
 };
@@ -2338,6 +2398,11 @@ function normalizeProfile(raw) {
   base.verification.idPhoto = typeof verification.idPhoto === 'string' ? verification.idPhoto : '';
   base.verification.idUploaded = !!verification.idUploaded;
   base.verification.pendingAt = Number(verification.pendingAt) || 0;
+  const enterprise = raw.enterprise && typeof raw.enterprise === 'object' ? raw.enterprise : {};
+  base.enterprise.status = profileModel.enterpriseStatusOf({ enterprise: enterprise });
+  base.enterprise.docType = profileModel.normalizeOrgType(enterprise.docType);
+  base.enterprise.phone = typeof enterprise.phone === 'string' ? enterprise.phone : '';
+  base.enterprise.email = typeof enterprise.email === 'string' ? enterprise.email : '';
   return base;
 }
 
@@ -2605,6 +2670,7 @@ function logout() {
     doc.session.isLoggedIn = false;
     doc.session.profile.verification.status = 'none';
     doc.session.profile.verification.pendingAt = 0;
+    doc.session.profile.enterprise.status = 'none';
   });
   return getState();
 }
@@ -2655,6 +2721,26 @@ function msUntilSettle() {
   return Math.max(0, REVIEW_MS - (Date.now() - verification.pendingAt));
 }
 
+function submitEnterprise(partial) {
+  storage.update(function (doc) {
+    const enterprise = doc.session.profile.enterprise;
+    enterprise.docType = profileModel.normalizeOrgType(partial.docType);
+    enterprise.phone = (partial.phone || '').trim();
+    enterprise.email = (partial.email || '').trim();
+    enterprise.status = 'pending';
+  });
+  return getState();
+}
+
+function reviewEnterprise(result) {
+  storage.update(function (doc) {
+    const enterprise = doc.session.profile.enterprise;
+    if (enterprise.status !== 'pending') return;
+    enterprise.status = result === 'verified' ? 'verified' : 'failed';
+  });
+  return getState();
+}
+
 module.exports = {
   init: init,
   getState: getState,
@@ -2663,7 +2749,9 @@ module.exports = {
   updateProfile: updateProfile,
   submitVerification: submitVerification,
   settleVerification: settleVerification,
-  msUntilSettle: msUntilSettle
+  msUntilSettle: msUntilSettle,
+  submitEnterprise: submitEnterprise,
+  reviewEnterprise: reviewEnterprise
 };
 
 };
@@ -2756,6 +2844,29 @@ const DICT = {
     more_services: '更多服务',
     edit_profile: '编辑资料',
     verify: '会员认证',
+    member_choose: '选择会员',
+    member_personal: '个人会员',
+    member_personal_desc: '加入个人会员：需要递交合法的身份证明材料。审核通过后，个人会员可以接受任务或者应聘工作。',
+    member_enterprise: '企业会员',
+    member_enterprise_desc: '加入企业会员：需要递交合法的企业证明材料。审核通过后，企业会员可以参与opc',
+    nav_enterprise: '企业会员认证',
+    doc_cn_id: '中国大陆身份证',
+    doc_cn_passport: '中国大陆护照',
+    doc_hk_id: '中国香港身份证',
+    doc_mo_id: '中国澳门身份证',
+    org_doc: '证明材料',
+    org_cn_license: '中国大陆企业营业执照',
+    org_hk_br: '中国香港企业执照(BR)',
+    org_mo_license: '中国澳门企业执照',
+    contact_phone: '联系人手机号',
+    contact_email: '联系人邮箱',
+    submit_materials: '提交认证材料',
+    enterprise_pending: '认证中，请等待，审核结果将以短信或邮件通知您',
+    enterprise_failed: '审核未通过',
+    demo_pass: '模拟审核通过',
+    demo_fail: '模拟审核未通过',
+    need_phone: '请填写联系人手机号',
+    need_email: '请填写联系人邮箱',
     my_fav: '我的收藏',
     my_fbti: '我的FBTI',
     join_opc: '加入OPCGBA',
@@ -2913,6 +3024,29 @@ const DICT = {
     more_services: 'More',
     edit_profile: 'Edit profile',
     verify: 'Membership verification',
+    member_choose: 'Choose membership',
+    member_personal: 'Personal membership',
+    member_personal_desc: 'Join as a personal member: submit valid identity documents. After approval, a personal member can take tasks or apply for jobs.',
+    member_enterprise: 'Enterprise membership',
+    member_enterprise_desc: 'Join as an enterprise member: submit valid company documents. After approval, an enterprise member can take part in opc',
+    nav_enterprise: 'Enterprise verification',
+    doc_cn_id: 'Mainland China ID card',
+    doc_cn_passport: 'Mainland China passport',
+    doc_hk_id: 'Hong Kong ID card',
+    doc_mo_id: 'Macao ID card',
+    org_doc: 'Company document',
+    org_cn_license: 'Mainland China business license',
+    org_hk_br: 'Hong Kong business registration (BR)',
+    org_mo_license: 'Macao business license',
+    contact_phone: 'Contact phone',
+    contact_email: 'Contact email',
+    submit_materials: 'Submit documents',
+    enterprise_pending: 'Under review. Please wait. The result will be sent by SMS or email.',
+    enterprise_failed: 'Review was not approved',
+    demo_pass: 'Simulate approval',
+    demo_fail: 'Simulate rejection',
+    need_phone: 'Enter the contact phone',
+    need_email: 'Enter the contact email',
     my_fav: 'Favorites',
     my_fbti: 'My FBTI',
     join_opc: 'Join OPCGBA',
@@ -3070,6 +3204,29 @@ const DICT = {
     more_services: '更多服務',
     edit_profile: '編輯資料',
     verify: '會員認證',
+    member_choose: '選擇會員',
+    member_personal: '個人會員',
+    member_personal_desc: '加入個人會員：需要遞交合法的身份證明材料。審核通過後，個人會員可以接受任務或者應聘工作。',
+    member_enterprise: '企業會員',
+    member_enterprise_desc: '加入企業會員：需要遞交合法的企業證明材料。審核通過後，企業會員可以參與opc',
+    nav_enterprise: '企業會員認證',
+    doc_cn_id: '中國大陸身份證',
+    doc_cn_passport: '中國大陸護照',
+    doc_hk_id: '中國香港身份證',
+    doc_mo_id: '中國澳門身份證',
+    org_doc: '證明材料',
+    org_cn_license: '中國大陸企業營業執照',
+    org_hk_br: '中國香港企業執照(BR)',
+    org_mo_license: '中國澳門企業執照',
+    contact_phone: '聯絡人手機號',
+    contact_email: '聯絡人電郵',
+    submit_materials: '提交認證材料',
+    enterprise_pending: '認證中，請等待，審核結果將以短信或郵件通知您',
+    enterprise_failed: '審核未通過',
+    demo_pass: '模擬審核通過',
+    demo_fail: '模擬審核未通過',
+    need_phone: '請填寫聯絡人手機號',
+    need_email: '請填寫聯絡人電郵',
     my_fav: '我的收藏',
     my_fbti: '我的FBTI',
     join_opc: '加入OPCGBA',
@@ -3233,6 +3390,7 @@ var state = {
   expanded: {},
   profileForm: null,
   verifyForm: null,
+  enterpriseForm: null,
   timer: null,
   toastTimer: null,
   detailView: null,
@@ -3268,7 +3426,7 @@ function parseRoute() {
   var name = parts[0] || 'home';
   var known = {
     home: 1, news: 1, community: 1, mine: 1, activity: 1, job: 1,
-    profile: 1, verify: 1, favorites: 1, fbti: 1, join: 1, language: 1
+    profile: 1, verify: 1, membership: 1, enterprise: 1, favorites: 1, fbti: 1, join: 1, language: 1
   };
   if (!known[name]) name = 'home';
   return { name: name, id: parts[1] || '' };
@@ -3297,6 +3455,8 @@ function titleFor(route, t) {
   if (route.name === 'mine') return t.tab_mine;
   if (route.name === 'profile') return t.nav_edit;
   if (route.name === 'verify') return t.nav_verify;
+  if (route.name === 'membership') return t.member_choose;
+  if (route.name === 'enterprise') return t.nav_enterprise;
   if (route.name === 'favorites') return route.id ? t.nav_fav_list : t.nav_fav;
   if (route.name === 'fbti') return t.nav_fbti;
   if (route.name === 'join') return t.nav_join;
@@ -3626,7 +3786,7 @@ function minePage(t) {
   if (account.isLoggedIn) {
     html += '<div class="section-title">' + esc(t.my_services) + '</div><div class="menu-card">'
       + '<button type="button" class="menu-item" data-action="go" data-hash="#/profile"><span class="menu-icon">✏️</span><span class="menu-text">' + esc(t.edit_profile) + '</span><span class="arrow">›</span></button>'
-      + '<button type="button" class="menu-item" data-action="go" data-hash="#/verify"><span class="menu-icon">🪪</span><span class="menu-text">' + esc(t.verify) + '</span>' + badge(status, t) + '<span class="arrow">›</span></button>'
+      + '<button type="button" class="menu-item" data-action="go" data-hash="#/membership"><span class="menu-icon">🪪</span><span class="menu-text">' + esc(t.verify) + '</span>' + badge(status, t) + '<span class="arrow">›</span></button>'
       + '<button type="button" class="menu-item" data-action="go" data-hash="#/favorites"><span class="menu-icon">⭐</span><span class="menu-text">' + esc(t.my_fav) + '</span><span class="arrow">›</span></button>'
       + '</div>';
   }
@@ -3673,7 +3833,7 @@ function ensureVerifyForm() {
     state.verifyForm = {
       realName: verification.realName || '',
       idNumber: verification.idNumber || '',
-      idType: verification.idType || 'idcard',
+      idType: verification.idType || 'cn_id',
       idPhoto: verification.idPhoto || '',
       idUploaded: !!verification.idUploaded
     };
@@ -3685,17 +3845,41 @@ function ensureVerifyForm() {
   return state.verifyForm;
 }
 
+function docSelect(field, value, options, locked) {
+  var html = '<select class="form-input" data-field="' + field + '"' + (locked ? ' disabled' : '') + '>';
+  for (var i = 0; i < options.length; i++) {
+    html += '<option value="' + esc(options[i].key) + '"' + (value === options[i].key ? ' selected' : '') + '>' + esc(options[i].label) + '</option>';
+  }
+  return html + '</select>';
+}
+
+function personalDocTypes(t) {
+  return [
+    { key: 'cn_id', label: t.doc_cn_id },
+    { key: 'cn_passport', label: t.doc_cn_passport },
+    { key: 'hk_id', label: t.doc_hk_id },
+    { key: 'mo_id', label: t.doc_mo_id }
+  ];
+}
+
+function orgDocTypes(t) {
+  return [
+    { key: 'cn_license', label: t.org_cn_license },
+    { key: 'hk_br', label: t.org_hk_br },
+    { key: 'mo_license', label: t.org_mo_license }
+  ];
+}
+
+function labelOf(options, key) {
+  for (var i = 0; i < options.length; i++) {
+    if (options[i].key === key) return options[i].label;
+  }
+  return options[0] ? options[0].label : '';
+}
+
 function verifyPage(t) {
   var form = ensureVerifyForm();
-  var types = [
-    { key: 'idcard', label: t.doc_idcard },
-    { key: 'hkmo', label: t.doc_hkmo },
-    { key: 'passport', label: t.doc_passport }
-  ];
-  var chips = '';
-  for (var i = 0; i < types.length; i++) {
-    chips += '<button type="button" class="interest-tag' + (form.idType === types[i].key ? ' selected' : '') + (form.locked ? ' locked' : '') + '" data-action="doc-type" data-id-type="' + types[i].key + '">' + esc(types[i].label) + '</button>';
-  }
+  var types = personalDocTypes(t);
   var statusText = form.status === 'verified' ? t.verified : (form.status === 'pending' ? t.pending : t.unverified);
   var photo = form.idPhoto
     ? '<img class="id-preview" src="' + esc(form.idPhoto) + '" alt="">'
@@ -3703,11 +3887,54 @@ function verifyPage(t) {
   var submit = form.locked ? '' : '<button type="button" class="btn btn-primary btn-block" data-action="submit-verify">' + esc(t.submit_verify) + '</button>';
   return '<div class="page" data-page="verify"><div class="status-line">' + esc(statusText) + '</div>'
     + '<div class="form-group"><label class="form-label">' + esc(t.real_name) + '</label><input class="form-input" data-field="realName" value="' + esc(form.realName) + '"' + (form.locked ? ' disabled' : '') + '></div>'
-    + '<div class="form-group"><label class="form-label">' + esc(t.id_type) + '</label><div class="interest-tags">' + chips + '</div></div>'
+    + '<div class="form-group"><label class="form-label">' + esc(t.id_type) + '</label>' + docSelect('idType', form.idType, types, form.locked) + '</div>'
     + '<div class="form-group"><label class="form-label">' + esc(t.id_number) + '</label><input class="form-input" data-field="idNumber" value="' + esc(form.idNumber) + '" placeholder="' + esc(t.id_number) + '"' + (form.locked ? ' disabled' : '') + '></div>'
     + '<div class="form-group"><label class="form-label">' + esc(t.phone) + '</label><input class="form-input" value="' + esc(form.phone) + '" disabled></div>'
     + '<div class="form-group"><label class="form-label">' + esc(t.id_photo) + '</label><div class="id-upload' + (form.idUploaded ? ' uploaded' : '') + '" data-action="pick-photo">' + photo + '</div></div>'
     + submit + '</div>';
+}
+
+function membershipPage(t) {
+  return '<div class="page" data-page="membership">'
+    + '<button type="button" class="member-option" data-action="go" data-hash="#/verify"><img class="member-icon" src="' + esc(asset('/assets/icons/member-person.svg')) + '" alt=""><span class="member-copy"><span class="member-name">' + esc(t.member_personal) + '</span><span class="member-desc">' + esc(t.member_personal_desc) + '</span></span></button>'
+    + '<button type="button" class="member-option" data-action="go" data-hash="#/enterprise"><img class="member-icon" src="' + esc(asset('/assets/icons/member-enterprise.svg')) + '" alt=""><span class="member-copy"><span class="member-name">' + esc(t.member_enterprise) + '</span><span class="member-desc">' + esc(t.member_enterprise_desc) + '</span></span></button>'
+    + '</div>';
+}
+
+function ensureEnterpriseForm() {
+  if (!state.enterpriseForm) {
+    var enterprise = session.getState().profile.enterprise;
+    state.enterpriseForm = {
+      docType: enterprise.docType || 'cn_license',
+      phone: enterprise.phone || '',
+      email: enterprise.email || ''
+    };
+  }
+  return state.enterpriseForm;
+}
+
+function enterprisePage(t) {
+  var saved = session.getState().profile.enterprise;
+  var status = profileModel.enterpriseStatusOf(session.getState().profile);
+  var types = orgDocTypes(t);
+  if (status === 'pending') {
+    return '<div class="page" data-page="enterprise"><div class="enterprise-wait">' + esc(t.enterprise_pending) + '</div>'
+      + '<div class="demo-actions"><button type="button" class="demo-btn" data-action="enterprise-pass">' + esc(t.demo_pass) + '</button>'
+      + '<button type="button" class="demo-btn" data-action="enterprise-fail">' + esc(t.demo_fail) + '</button></div></div>';
+  }
+  if (status === 'verified') {
+    return '<div class="page" data-page="enterprise"><div class="status-line">' + esc(t.verified) + '</div>'
+      + '<div class="readonly-line">' + esc(t.org_doc) + '：' + esc(labelOf(types, saved.docType)) + '</div>'
+      + '<div class="readonly-line">' + esc(t.contact_phone) + '：' + esc(saved.phone) + '</div>'
+      + '<div class="readonly-line">' + esc(t.contact_email) + '：' + esc(saved.email) + '</div></div>';
+  }
+  var form = ensureEnterpriseForm();
+  var statusText = status === 'failed' ? t.enterprise_failed : t.unverified;
+  return '<div class="page" data-page="enterprise"><div class="status-line">' + esc(statusText) + '</div>'
+    + '<div class="form-group"><label class="form-label">' + esc(t.org_doc) + '</label>' + docSelect('docType', form.docType, types, false) + '</div>'
+    + '<div class="form-group"><label class="form-label">' + esc(t.contact_phone) + '</label><input class="form-input" data-field="phone" value="' + esc(form.phone) + '"></div>'
+    + '<div class="form-group"><label class="form-label">' + esc(t.contact_email) + '</label><input class="form-input" data-field="email" value="' + esc(form.email) + '"></div>'
+    + '<button type="button" class="btn btn-primary btn-block" data-action="submit-enterprise">' + esc(t.submit_materials) + '</button></div>';
 }
 
 function favoritesPage(t) {
@@ -3784,6 +4011,8 @@ function pageHtml(route, t) {
   if (route.name === 'mine') return minePage(t);
   if (route.name === 'profile') return profilePage(t);
   if (route.name === 'verify') return verifyPage(t);
+  if (route.name === 'membership') return membershipPage(t);
+  if (route.name === 'enterprise') return enterprisePage(t);
   if (route.name === 'favorites' && !route.id) return favoritesPage(t);
   if (route.name === 'favorites') return favListPage(route.id, t);
   if (route.name === 'fbti') return fbtiPage(t);
@@ -3793,7 +4022,7 @@ function pageHtml(route, t) {
 }
 
 function needsLogin(route) {
-  if (!session.getState().isLoggedIn && (route.name === 'profile' || route.name === 'verify' || route.name === 'favorites')) {
+  if (!session.getState().isLoggedIn && (route.name === 'profile' || route.name === 'verify' || route.name === 'membership' || route.name === 'enterprise' || route.name === 'favorites')) {
     return true;
   }
   return false;
@@ -3802,7 +4031,7 @@ function needsLogin(route) {
 function activeTab(route) {
   if (route.name === 'news') return 'news';
   if (route.name === 'community' || route.name === 'job') return 'community';
-  if (route.name === 'mine' || route.name === 'profile' || route.name === 'verify' || route.name === 'favorites' || route.name === 'fbti' || route.name === 'join' || route.name === 'language') return 'mine';
+  if (route.name === 'mine' || route.name === 'profile' || route.name === 'verify' || route.name === 'membership' || route.name === 'enterprise' || route.name === 'favorites' || route.name === 'fbti' || route.name === 'join' || route.name === 'language') return 'mine';
   return 'home';
 }
 
@@ -3917,6 +4146,7 @@ function render() {
   if (key !== state.routeKey) {
     if (state.routeKey === 'profile:' && key !== 'profile:') state.profileForm = null;
     if (state.routeKey === 'verify:' && key !== 'verify:') state.verifyForm = null;
+    if (state.routeKey === 'enterprise:' && key !== 'enterprise:') state.enterpriseForm = null;
     state.sheet = '';
     state.contact = null;
     state.chat = null;
@@ -4080,6 +4310,7 @@ function onClick(event) {
     session.logout();
     state.profileForm = null;
     state.verifyForm = null;
+    state.enterpriseForm = null;
     toast(t.logout_ok);
     render();
     return;
@@ -4143,6 +4374,32 @@ function onClick(event) {
     render();
     return;
   }
+  if (action === 'submit-enterprise' && state.enterpriseForm) {
+    var phone = (state.enterpriseForm.phone || '').trim();
+    var email = (state.enterpriseForm.email || '').trim();
+    if (!phone) {
+      toast(t.need_phone);
+      return;
+    }
+    if (email.indexOf('@') < 1) {
+      toast(t.need_email);
+      return;
+    }
+    session.submitEnterprise({
+      docType: state.enterpriseForm.docType,
+      phone: phone,
+      email: email
+    });
+    state.enterpriseForm = null;
+    render();
+    return;
+  }
+  if (action === 'enterprise-pass' || action === 'enterprise-fail') {
+    session.reviewEnterprise(action === 'enterprise-pass' ? 'verified' : 'failed');
+    state.enterpriseForm = null;
+    render();
+    return;
+  }
   if (action === 'lang') {
     locale.setLang(el.getAttribute('data-lang'));
     render();
@@ -4155,6 +4412,7 @@ function onInput(event) {
   var route = parseRoute();
   if (route.name === 'profile' && state.profileForm) state.profileForm[field] = event.target.value;
   if (route.name === 'verify' && state.verifyForm) state.verifyForm[field] = event.target.value;
+  if (route.name === 'enterprise' && state.enterpriseForm) state.enterpriseForm[field] = event.target.value;
 }
 
 function readPhoto(file) {
@@ -4182,6 +4440,7 @@ function start() {
   if (!location.hash) history.replaceState(null, '', '#/home');
   document.getElementById('phone').addEventListener('click', onClick);
   document.getElementById('content').addEventListener('input', onInput);
+  document.getElementById('content').addEventListener('change', onInput);
   document.getElementById('id-file').addEventListener('change', function (event) {
     var file = event.target.files && event.target.files[0];
     event.target.value = '';

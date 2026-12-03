@@ -345,6 +345,7 @@ function copyPreviewAssets() {
   fs.rmSync(dest, { recursive: true, force: true });
   copyTree(path.join(root, 'assets', 'images'), path.join(dest, 'images'));
   copyTree(path.join(root, 'assets', 'tab'), path.join(dest, 'tab'));
+  copyTree(path.join(root, 'assets', 'icons'), path.join(dest, 'icons'));
   var videoDir = path.join(root, 'assets', 'video');
   if (fs.existsSync(videoDir)) copyTree(videoDir, path.join(dest, 'video'));
   [
@@ -369,7 +370,9 @@ function copyPreviewAssets() {
     'images/xinhua-opc-section-4.jpg',
     'video/interview-liang-wenjie-web.mp4',
     'tab/home.png',
-    'tab/home-active.png'
+    'tab/home-active.png',
+    'icons/member-person.svg',
+    'icons/member-enterprise.svg'
   ].forEach(function (rel) {
     if (!fs.existsSync(path.join(dest, rel))) throw new Error('Missing copied asset ' + rel);
   });

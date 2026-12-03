@@ -14,17 +14,27 @@ const INTEREST_OPTIONS = [
   '智能硬件'
 ];
 
-const ID_TYPES = ['idcard', 'hkmo', 'passport'];
+const ID_TYPES = ['cn_id', 'cn_passport', 'hk_id', 'mo_id'];
+const ORG_TYPES = ['cn_license', 'hk_br', 'mo_license'];
 
 function blankVerification() {
   return {
     status: 'none',
     realName: '',
     idNumber: '',
-    idType: 'idcard',
+    idType: 'cn_id',
     idPhoto: '',
     idUploaded: false,
     pendingAt: 0
+  };
+}
+
+function blankEnterprise() {
+  return {
+    status: 'none',
+    docType: 'cn_license',
+    phone: '',
+    email: ''
   };
 }
 
@@ -34,7 +44,8 @@ function createDefault() {
     phone: '138****8888',
     city: '广州',
     interests: ['AI编程', '内容运营'],
-    verification: blankVerification()
+    verification: blankVerification(),
+    enterprise: blankEnterprise()
   };
 }
 
@@ -59,15 +70,35 @@ function normalizeInterests(list) {
 }
 
 function normalizeIdType(idType) {
-  return ID_TYPES.indexOf(idType) >= 0 ? idType : 'idcard';
+  if (idType === 'idcard') return 'cn_id';
+  if (idType === 'passport') return 'cn_passport';
+  if (idType === 'hkmo') return 'cn_id';
+  return ID_TYPES.indexOf(idType) >= 0 ? idType : 'cn_id';
+}
+
+function normalizeOrgType(docType) {
+  return ORG_TYPES.indexOf(docType) >= 0 ? docType : 'cn_license';
+}
+
+function enterpriseStatusOf(profile) {
+  const enterprise = profile && profile.enterprise;
+  if (!enterprise) return 'none';
+  if (enterprise.status === 'pending' || enterprise.status === 'verified' || enterprise.status === 'failed') {
+    return enterprise.status;
+  }
+  return 'none';
 }
 
 module.exports = {
   INTEREST_OPTIONS: INTEREST_OPTIONS,
   ID_TYPES: ID_TYPES,
+  ORG_TYPES: ORG_TYPES,
   createDefault: createDefault,
   blankVerification: blankVerification,
+  blankEnterprise: blankEnterprise,
   statusOf: statusOf,
+  enterpriseStatusOf: enterpriseStatusOf,
   normalizeInterests: normalizeInterests,
-  normalizeIdType: normalizeIdType
+  normalizeIdType: normalizeIdType,
+  normalizeOrgType: normalizeOrgType
 };

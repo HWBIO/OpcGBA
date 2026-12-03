@@ -24,7 +24,7 @@ Page({
     this.setData({
       realName: verification.realName || '',
       idNumber: verification.idNumber || '',
-      idType: verification.idType || 'idcard',
+      idType: verification.idType || 'cn_id',
       idPhoto: verification.idPhoto || '',
       idUploaded: !!verification.idUploaded,
       phone: session.getState().profile.phone,
@@ -77,15 +77,24 @@ Page({
   paint(t) {
     const profile = session.getState().profile;
     const status = profileModel.statusOf(profile);
+    const docTypes = [
+      { key: 'cn_id', label: t.doc_cn_id },
+      { key: 'cn_passport', label: t.doc_cn_passport },
+      { key: 'hk_id', label: t.doc_hk_id },
+      { key: 'mo_id', label: t.doc_mo_id }
+    ];
+    const idType = profileModel.normalizeIdType(this.data.idType || profile.verification.idType);
+    let docIndex = 0;
+    for (let i = 0; i < docTypes.length; i++) {
+      if (docTypes[i].key === idType) docIndex = i;
+    }
     this.setData({
       phone: profile.phone,
       status: status,
       locked: status !== 'none',
-      docTypes: [
-        { key: 'idcard', label: t.doc_idcard },
-        { key: 'hkmo', label: t.doc_hkmo },
-        { key: 'passport', label: t.doc_passport }
-      ]
+      idType: idType,
+      docTypes: docTypes,
+      docIndex: docIndex
     });
   },
   onName(e) {
@@ -98,7 +107,10 @@ Page({
   },
   onDoc(e) {
     if (this.data.locked) return;
-    this.setData({ idType: e.currentTarget.dataset.key });
+    const index = Number(e.detail.value);
+    const item = this.data.docTypes[index];
+    if (!item) return;
+    this.setData({ idType: item.key, docIndex: index });
   },
   onUpload() {
     if (this.data.locked) return;

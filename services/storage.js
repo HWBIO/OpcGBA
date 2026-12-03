@@ -70,6 +70,11 @@ function normalizeProfile(raw) {
   base.verification.idPhoto = typeof verification.idPhoto === 'string' ? verification.idPhoto : '';
   base.verification.idUploaded = !!verification.idUploaded;
   base.verification.pendingAt = Number(verification.pendingAt) || 0;
+  const enterprise = raw.enterprise && typeof raw.enterprise === 'object' ? raw.enterprise : {};
+  base.enterprise.status = profileModel.enterpriseStatusOf({ enterprise: enterprise });
+  base.enterprise.docType = profileModel.normalizeOrgType(enterprise.docType);
+  base.enterprise.phone = typeof enterprise.phone === 'string' ? enterprise.phone : '';
+  base.enterprise.email = typeof enterprise.email === 'string' ? enterprise.email : '';
   return base;
 }
 
