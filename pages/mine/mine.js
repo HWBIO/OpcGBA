@@ -89,7 +89,7 @@ Page({
     wx.navigateTo({ url: '/pages/profile-edit/profile-edit' });
   },
   goVerify() {
-    wx.navigateTo({ url: '/pages/verify/verify' });
+    wx.navigateTo({ url: '/pages/membership/membership' });
   },
   goFav() {
     wx.navigateTo({ url: '/pages/favorites/favorites' });

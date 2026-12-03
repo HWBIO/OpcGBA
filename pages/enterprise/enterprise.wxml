@@ -1,0 +1,36 @@
+<view class="page" wx:if="{{ready}}">
+  <view wx:if="{{status === 'pending'}}" class="enterprise-wait">{{t.enterprise_pending}}</view>
+  <view wx:if="{{status === 'pending'}}" class="demo-actions">
+    <button class="demo-btn" bindtap="onPass">{{t.demo_pass}}</button>
+    <button class="demo-btn" bindtap="onFail">{{t.demo_fail}}</button>
+  </view>
+
+  <block wx:elif="{{status === 'verified'}}">
+    <view class="status-line">{{t.verified}}</view>
+    <view class="readonly-line">{{t.org_doc}}：{{docLabel}}</view>
+    <view class="readonly-line">{{t.contact_phone}}：{{phone}}</view>
+    <view class="readonly-line">{{t.contact_email}}：{{email}}</view>
+  </block>
+
+  <block wx:else>
+    <view class="status-line">
+      <text wx:if="{{status === 'failed'}}">{{t.enterprise_failed}}</text>
+      <text wx:else>{{t.unverified}}</text>
+    </view>
+    <view class="form-group">
+      <text class="form-label">{{t.org_doc}}</text>
+      <picker mode="selector" range="{{docTypes}}" range-key="label" value="{{docIndex}}" bindchange="onDoc">
+        <view class="form-input picker">{{docTypes[docIndex].label}}</view>
+      </picker>
+    </view>
+    <view class="form-group">
+      <text class="form-label">{{t.contact_phone}}</text>
+      <input class="form-input" value="{{phone}}" bindinput="onPhone" />
+    </view>
+    <view class="form-group">
+      <text class="form-label">{{t.contact_email}}</text>
+      <input class="form-input" value="{{email}}" bindinput="onEmail" />
+    </view>
+    <button class="btn-primary" bindtap="onSubmit">{{t.submit_materials}}</button>
+  </block>
+</view>

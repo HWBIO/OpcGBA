@@ -10,6 +10,8 @@
     "pages/job-detail/job-detail",
     "pages/profile-edit/profile-edit",
     "pages/verify/verify",
+    "pages/membership/membership",
+    "pages/enterprise/enterprise",
     "pages/favorites/favorites",
     "pages/fav-list/fav-list",
     "pages/join/join",

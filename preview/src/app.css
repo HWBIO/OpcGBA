@@ -338,6 +338,35 @@ button { border: none; background: none; cursor: pointer; }
   background: white;
 }
 .form-input:disabled { background: #f7f8fa; color: #999; }
+select.form-input { height: 40px; appearance: auto; }
+.member-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 14px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.member-icon { width: 28px; height: 28px; flex: none; margin-top: 2px; }
+.member-copy { flex: 1; min-width: 0; }
+.member-name { display: block; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.member-desc { display: block; font-size: 13px; line-height: 1.6; color: #666; }
+.enterprise-wait { padding: 24px 4px; font-size: 15px; line-height: 1.7; color: #1a1a1a; }
+.demo-actions { display: flex; gap: 8px; margin-top: 16px; }
+.demo-btn {
+  flex: 1;
+  height: 36px;
+  border-radius: 18px;
+  background: white;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  font-size: 13px;
+}
+.readonly-line { margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: #333; }
 .interest-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .interest-tag {
   padding: 6px 12px;

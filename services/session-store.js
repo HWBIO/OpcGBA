@@ -34,6 +34,7 @@ function logout() {
     doc.session.isLoggedIn = false;
     doc.session.profile.verification.status = 'none';
     doc.session.profile.verification.pendingAt = 0;
+    doc.session.profile.enterprise.status = 'none';
   });
   return getState();
 }
@@ -84,6 +85,26 @@ function msUntilSettle() {
   return Math.max(0, REVIEW_MS - (Date.now() - verification.pendingAt));
 }
 
+function submitEnterprise(partial) {
+  storage.update(function (doc) {
+    const enterprise = doc.session.profile.enterprise;
+    enterprise.docType = profileModel.normalizeOrgType(partial.docType);
+    enterprise.phone = (partial.phone || '').trim();
+    enterprise.email = (partial.email || '').trim();
+    enterprise.status = 'pending';
+  });
+  return getState();
+}
+
+function reviewEnterprise(result) {
+  storage.update(function (doc) {
+    const enterprise = doc.session.profile.enterprise;
+    if (enterprise.status !== 'pending') return;
+    enterprise.status = result === 'verified' ? 'verified' : 'failed';
+  });
+  return getState();
+}
+
 module.exports = {
   init: init,
   getState: getState,
@@ -92,5 +113,7 @@ module.exports = {
   updateProfile: updateProfile,
   submitVerification: submitVerification,
   settleVerification: settleVerification,
-  msUntilSettle: msUntilSettle
+  msUntilSettle: msUntilSettle,
+  submitEnterprise: submitEnterprise,
+  reviewEnterprise: reviewEnterprise
 };

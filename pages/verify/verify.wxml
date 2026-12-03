@@ -10,15 +10,9 @@
   </view>
   <view class="form-group">
     <text class="form-label">{{t.id_type}}</text>
-    <view class="interest-tags">
-      <view
-        wx:for="{{docTypes}}"
-        wx:key="key"
-        class="interest-tag {{idType === item.key ? 'selected' : ''}} {{locked ? 'locked' : ''}}"
-        data-key="{{item.key}}"
-        bindtap="onDoc"
-      >{{item.label}}</view>
-    </view>
+    <picker mode="selector" range="{{docTypes}}" range-key="label" value="{{docIndex}}" disabled="{{locked}}" bindchange="onDoc">
+      <view class="form-input picker {{locked ? 'disabled' : ''}}">{{docTypes[docIndex].label}}</view>
+    </picker>
   </view>
   <view class="form-group">
     <text class="form-label">{{t.id_number}}</text>
