@@ -799,7 +799,7 @@ function renderOverlays(t) {
       + '<button type="button" class="login-close" data-action="close-login-sheet">×</button>'
       + '<div class="login-phone">' + esc(t.login_phone) + '</div>'
       + '<div class="login-agree"><button type="button" class="login-check' + (state.loginAgreed ? ' on' : '') + '" data-action="toggle-login-agree" aria-pressed="' + (state.loginAgreed ? 'true' : 'false') + '"></button>'
-      + '<div class="login-agree-text">' + esc(t.login_agree_lead) + '<span class="login-link">' + esc(t.login_doc_user) + '</span>、<span class="login-link">' + esc(t.login_doc_privacy) + '</span>' + esc(t.login_agree_and) + '<span class="login-link">' + esc(t.login_doc_boss) + '</span></div></div>'
+      + '<div class="login-agree-text">' + esc(t.login_agree_lead) + '<span class="login-link">' + esc(t.login_doc_user) + '</span><span class="login-link">' + esc(t.login_doc_privacy) + '</span>' + esc(t.login_agree_and) + '<span class="login-link">' + esc(t.login_doc_boss) + '</span></div></div>'
       + '<div class="login-actions"><button type="button" class="login-switch" data-action="switch-login-account">' + esc(t.login_switch) + '</button>'
       + '<button type="button" class="login-confirm" data-action="one-tap-login">' + esc(t.login_one_tap) + '</button></div></div>';
     phone.appendChild(mask);

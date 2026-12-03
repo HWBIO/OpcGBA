@@ -62,7 +62,7 @@
       <view class="login-agree" catchtap="onToggleAgree">
         <view class="login-check {{loginAgreed ? 'on' : ''}}"></view>
         <view class="login-agree-text">
-          <text>{{t.login_agree_lead}}</text><text class="login-link">{{t.login_doc_user}}</text><text>、</text><text class="login-link">{{t.login_doc_privacy}}</text><text>{{t.login_agree_and}}</text><text class="login-link">{{t.login_doc_boss}}</text>
+          <text>{{t.login_agree_lead}}</text><text class="login-link">{{t.login_doc_user}}</text><text class="login-link">{{t.login_doc_privacy}}</text><text>{{t.login_agree_and}}</text><text class="login-link">{{t.login_doc_boss}}</text>
         </view>
       </view>
       <view class="login-actions">
